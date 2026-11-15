@@ -1,0 +1,246 @@
+/* ========================================================
+   VAULTX ATM SIMULATION SYSTEM - THEME DEFINITIONS (themes.css)
+   Course: Programming in Java (25CSE0202)
+   Themes: 
+     - Dark Mode  : Slate & Copper (#1E2329, #2B3139, #C18B63)
+     - Light Mode : Ivory & Copper (#F8F6F2, #FFFFFF, #A66F49)
+======================================================== */
+
+/* --------------------------------------------------------
+   1. DARK MODE (Slate & Copper)
+-------------------------------------------------------- */
+:root[data-theme="dark"] {
+  /* Specification Variables */
+  --bg-primary: #1E2329;
+  --bg-secondary: #2B3139;
+  --accent: #C18B63;
+  --text-primary: #E5E7EB;
+  --text-secondary: #8F9BA8;
+  --border-color: #3A414A;
+  --input-bg: #252B32;
+  --hover-bg: #343C45;
+  --accent-hover: #D4A17D;
+  --button-text: #1E2329;
+
+  /* Extended Banking Semantics */
+  --surface-alt: #252B32;
+  --card-bg: #2B3139;
+  --card-border: #3A414A;
+  --card-hover-border: #4E5763;
+  --header-bg: #2B3139;
+  --header-border: #3A414A;
+  --footer-bg: #1E2329;
+  --footer-border: #3A414A;
+
+  /* Balance Hero Card */
+  --balance-card-bg: #15191E;
+  --balance-card-border: #3A414A;
+  --balance-card-text: #FFFFFF;
+  --balance-card-subtext: #8F9BA8;
+
+  /* Functional Status Indicators */
+  --success: #4E9F76;
+  --success-bg: rgba(78, 159, 118, 0.14);
+  --success-border: #356B50;
+
+  --danger: #C95D5D;
+  --danger-bg: rgba(201, 93, 93, 0.14);
+  --danger-border: #6B3232;
+
+  --active-bg: rgba(193, 139, 99, 0.16);
+  --active-text: #C18B63;
+
+  --badge-deposit-bg: rgba(78, 159, 118, 0.15);
+  --badge-deposit-text: #4E9F76;
+  --badge-deposit-border: #356B50;
+
+  --badge-withdraw-bg: rgba(193, 139, 99, 0.16);
+  --badge-withdraw-text: #D4A17D;
+  --badge-withdraw-border: #5A4333;
+
+  --modal-overlay-bg: rgba(12, 15, 18, 0.78);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.55);
+
+  --focus-ring: 0 0 0 3px rgba(193, 139, 99, 0.35);
+}
+
+/* --------------------------------------------------------
+   2. LIGHT MODE (Ivory & Copper)
+-------------------------------------------------------- */
+:root[data-theme="light"],
+:root:not([data-theme="dark"]) {
+  /* Specification Variables */
+  --bg-primary: #F8F6F2;
+  --bg-secondary: #FFFFFF;
+  --accent: #A66F49;
+  --text-primary: #1E2329;
+  --text-secondary: #626B75;
+  --border-color: #E5E1DB;
+  --input-bg: #F3F1ED;
+  --hover-bg: #F0ECE6;
+  --accent-hover: #895636;
+  --button-text: #FFFFFF;
+
+  /* Extended Banking Semantics */
+  --surface-alt: #F3F1ED;
+  --card-bg: #FFFFFF;
+  --card-border: #E5E1DB;
+  --card-hover-border: #D3CDC4;
+  --header-bg: #FFFFFF;
+  --header-border: #E5E1DB;
+  --footer-bg: #F8F6F2;
+  --footer-border: #E5E1DB;
+
+  /* Balance Hero Card */
+  --balance-card-bg: #1E2329;
+  --balance-card-border: #2B3139;
+  --balance-card-text: #FFFFFF;
+  --balance-card-subtext: #8F9BA8;
+
+  /* Functional Status Indicators */
+  --success: #287D5A;
+  --success-bg: #EBF7EE;
+  --success-border: #C6E7D2;
+
+  --danger: #B54747;
+  --danger-bg: #FDF2F2;
+  --danger-border: #F8B4B4;
+
+  --active-bg: #F5ECE5;
+  --active-text: #A66F49;
+
+  --badge-deposit-bg: #EBF7EE;
+  --badge-deposit-text: #287D5A;
+  --badge-deposit-border: #C6E7D2;
+
+  --badge-withdraw-bg: #FDF3EB;
+  --badge-withdraw-text: #A66F49;
+  --badge-withdraw-border: #F0D5C3;
+
+  --modal-overlay-bg: rgba(30, 35, 41, 0.48);
+  --shadow-sm: 0 1px 2px rgba(30, 35, 41, 0.04), 0 1px 1px rgba(30, 35, 41, 0.02);
+  --shadow-md: 0 4px 6px -1px rgba(30, 35, 41, 0.06), 0 2px 4px -1px rgba(30, 35, 41, 0.03);
+  --shadow-lg: 0 10px 15px -3px rgba(30, 35, 41, 0.07), 0 4px 6px -2px rgba(30, 35, 41, 0.03);
+
+  --focus-ring: 0 0 0 3px rgba(166, 111, 73, 0.28);
+}
+
+/* --------------------------------------------------------
+   3. GLOBAL THEME ALIASES (Connects Existing Selectors)
+-------------------------------------------------------- */
+:root {
+  --background: var(--bg-primary);
+  --surface: var(--bg-secondary);
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --secondary: var(--accent);
+  --secondary-hover: var(--accent-hover);
+  --text-main: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --border: var(--border-color);
+  --border-focus: var(--accent);
+  --active-color: var(--accent);
+}
+
+/* --------------------------------------------------------
+   4. SMOOTH 150-200ms THEME COLOR TRANSITIONS
+-------------------------------------------------------- */
+body,
+header,
+main,
+footer,
+.card,
+.action-card,
+.stat-card,
+.btn,
+.form-control,
+.tx-table,
+.tx-table th,
+.tx-table td,
+.modal-content,
+.balance-card,
+.welcome-banner,
+.filter-card,
+.keypad-grid,
+.keypad-btn,
+.demo-chip,
+.badge-pill,
+.theme-toggle-btn {
+  transition: background-color 0.18s ease,
+              color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.18s ease;
+}
+
+/* --------------------------------------------------------
+   5. THEME TOGGLE BUTTON COMPONENT
+-------------------------------------------------------- */
+.theme-toggle-btn {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.theme-toggle-btn:hover {
+  background: var(--hover-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.theme-toggle-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-color: var(--accent);
+}
+
+.theme-toggle-btn svg {
+  display: block;
+  pointer-events: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* --------------------------------------------------------
+   6. ACCESSIBILITY & UTILITIES
+-------------------------------------------------------- */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Accessible focus rings across interactive elements */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+

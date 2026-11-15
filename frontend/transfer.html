@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VaultX | Transfer Money Between Accounts</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="images/vaultx-icon.png">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/currency.css">
+  <link rel="stylesheet" href="css/transfer.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+  <!-- Navigation Header -->
+  <!-- Navigation Header -->
+  <header class="app-header">
+    <div class="container header-content">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="images/vaultx-icon.png" alt="VaultX Logo" class="brand-icon-img">
+        </div>
+        <span class="brand-name">Vault<span class="brand-accent">X</span></span>
+      </div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+          <li><a href="balance.html" class="nav-link">Balance</a></li>
+          <li><a href="deposit.html" class="nav-link">Deposit</a></li>
+          <li><a href="withdraw.html" class="nav-link">Withdraw</a></li>
+          <li><a href="transfer.html" class="nav-link active">Transfer</a></li>
+          <li><a href="transactions.html" class="nav-link">History</a></li>
+          <li><a href="analytics.html" class="nav-link">Analytics</a></li>
+          <li><a href="profile.html" class="nav-link">My Account</a></li>
+          <li id="currency-selector-container"></li>
+          <li>
+            <button type="button" class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+          </li>
+          <li>
+            <button id="logout-btn" class="btn btn-danger"
+              style="padding: 8px 16px; font-size: 0.88rem;">Logout</button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 32px; padding-bottom: 60px;">
+    <!-- Breadcrumb: Back to Dashboard -->
+    <div style="margin-bottom: 20px;">
+      <a href="dashboard.html"
+        style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--text-secondary); text-decoration: none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back to Dashboard</span>
+      </a>
+    </div>
+
+    <div class="transfer-container">
+
+      <!-- Progress Stepper -->
+      <div class="stepper" id="transfer-stepper">
+        <div class="stepper-line">
+          <div class="stepper-progress" id="stepper-progress-bar"></div>
+        </div>
+        <div class="step-item active" id="step-node-1">
+          <div class="step-circle">1</div>
+          <span class="step-label">Details</span>
+        </div>
+        <div class="step-item" id="step-node-2">
+          <div class="step-circle">2</div>
+          <span class="step-label">Authorize</span>
+        </div>
+        <div class="step-item" id="step-node-3">
+          <div class="step-circle">3</div>
+          <span class="step-label">Receipt</span>
+        </div>
+      </div>
+
+      <!-- STEP 1: TRANSFER DETAILS FORM -->
+      <section id="step-1-panel" class="card">
+        <div style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color);">
+          <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Transfer
+            Money</h1>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin: 0;">Direct, instant account-to-account
+            funds settlement within VaultX.</p>
+        </div>
+
+        <!-- Sender Account Snapshot Card -->
+        <div class="account-preview-card">
+          <div>
+            <div class="account-preview-label">Debiting Account</div>
+            <div class="account-preview-num" id="sender-account-display">•••• •••• ••••</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;" id="sender-name-display">
+              Loading...</div>
+          </div>
+          <div class="account-preview-balance">
+            <div class="account-preview-label">Available Balance</div>
+            <div class="account-preview-balance-val" id="sender-balance-display">$0.00</div>
+            <div class="account-preview-balance-val" id="sender-balance-display">₹0.00</div>
+          </div>
+        </div>
+
+        <form id="transfer-details-form" novalidate>
+          <!-- Recipient Account Input -->
+          <div class="form-group" style="margin-bottom: 18px;">
+            <label for="recipient-account-input"
+              style="display: block; font-weight: 600; font-size: 0.9rem; color: var(--text-primary); margin-bottom: 6px;">
+              Recipient's VaultX Account Number
+            </label>
+            <div style="position: relative;">
+              <input type="text" id="recipient-account-input" class="form-control"
+                placeholder="Enter 12-digit account number (e.g. 100987654321)" maxlength="12" autocomplete="off"
+                required style="letter-spacing: 0.5px; font-weight: 500;">
+              <span id="recipient-spinner"
+                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  class="spin">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M12 6v6l4 2"></path>
+                </svg>
+              </span>
+            </div>
+            <!-- Recipient live verification status pill -->
+            <div id="recipient-feedback" class="recipient-feedback"></div>
+          </div>
+
+          <!-- Transfer Amount Input -->
+          <div class="form-group" style="margin-bottom: 18px;">
+            <label for="transfer-amount-input"
+              style="display: block; font-weight: 600; font-size: 0.9rem; color: var(--text-primary); margin-bottom: 6px;">
+              Transfer Amount ($)
+              Transfer Amount (₹ INR)
+            </label>
+            <div style="position: relative;">
+              <span
+                style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--accent); font-size: 1.1rem;">$</span>
+              <span
+                style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--accent); font-size: 1.1rem;">₹</span>
+              <input type="number" id="transfer-amount-input" class="form-control" placeholder="0.00" min="1.00"
+                max="50000.00" step="0.01" style="padding-left: 32px; font-size: 1.15rem; font-weight: 700;" required>
+            </div>
+            <!-- Quick Amount Chips -->
+            <div class="amount-chips">
+              <button type="button" class="chip-btn" data-amt="100">+$100</button>
+              <button type="button" class="chip-btn" data-amt="500">+$500</button>
+              <button type="button" class="chip-btn" data-amt="1000">+$1,000</button>
+              <button type="button" class="chip-btn" data-amt="2500">+$2,500</button>
+              <button type="button" class="chip-btn" data-amt="5000">+$5,000</button>
+              <button type="button" class="chip-btn" data-amt="500">+₹500</button>
+              <button type="button" class="chip-btn" data-amt="1000">+₹1,000</button>
+              <button type="button" class="chip-btn" data-amt="2500">+₹2,500</button>
+              <button type="button" class="chip-btn" data-amt="5000">+₹5,000</button>
+              <button type="button" class="chip-btn" data-amt="10000">+₹10,000</button>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 6px;">
+              Single transaction limit: $50,000.00 | Transfer fee: <strong>$0.00 (Zero Fee)</strong>
+              Single transaction limit: ₹50,000.00 | Transfer fee: <strong>₹0.00 (Zero Fee)</strong>
+            </div>
+          </div>
+
+          <!-- Transfer Note (Optional) -->
+          <div class="form-group" style="margin-bottom: 24px;">
+            <label for="transfer-note-input"
+              style="display: block; font-weight: 600; font-size: 0.9rem; color: var(--text-primary); margin-bottom: 6px;">
+              Transfer Note <span style="font-weight: 400; color: var(--text-secondary);">(Optional)</span>
+            </label>
+            <input type="text" id="transfer-note-input" class="form-control"
+              placeholder="e.g. Dinner split, Office invoice, Rent payment" maxlength="50">
+          </div>
+
+          <!-- Actions -->
+          <div style="display: flex; gap: 12px; margin-top: 24px;">
+            <a href="dashboard.html" class="btn btn-secondary"
+              style="flex: 1; text-align: center; text-decoration: none;">Cancel</a>
+            <button type="submit" id="btn-continue-to-step2" class="btn btn-primary" style="flex: 2;">
+              <span>Continue to Review</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- STEP 2: REVIEW & AUTHORIZE WITH PIN -->
+      <section id="step-2-panel" class="card" style="display: none;">
+        <div style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color);">
+          <h2 style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Confirm &
+            Authorize</h2>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin: 0;">Please verify the transaction details
+            and enter your 4-digit ATM PIN.</p>
+        </div>
+
+        <!-- Breakdown Card -->
+        <div class="review-summary-card">
+          <div class="review-row">
+            <span class="review-label">Transfer Amount</span>
+            <span class="review-value highlight" id="review-amount-display">$0.00</span>
+            <span class="review-value highlight" id="review-amount-display">₹0.00</span>
+          </div>
+          <div class="review-row">
+            <span class="review-label">From (Sender)</span>
+            <span class="review-value" id="review-sender-display">•••• •••• ••••</span>
+          </div>
+          <div class="review-row">
+            <span class="review-label">To (Recipient)</span>
+            <span class="review-value" id="review-recipient-display">Loading...</span>
+          </div>
+          <div class="review-row">
+            <span class="review-label">Recipient Account</span>
+            <span class="review-value" id="review-recipient-acc-display">•••• •••• ••••</span>
+          </div>
+          <div class="review-row">
+            <span class="review-label">Transfer Fee</span>
+            <span class="review-value free">$0.00 (Zero Fee)</span>
+            <span class="review-value free">₹0.00 (Zero Fee)</span>
+          </div>
+          <div class="review-row">
+            <span class="review-label">Total Debit</span>
+            <span class="review-value" id="review-total-debit-display" style="font-weight: 700;">$0.00</span>
+            <span class="review-value" id="review-total-debit-display" style="font-weight: 700;">₹0.00</span>
+          </div>
+          <div class="review-row">
+            <span class="review-label">Transfer Note</span>
+            <span class="review-value" id="review-note-display" style="font-style: italic;">None</span>
+          </div>
+        </div>
+
+        <form id="authorization-form" novalidate>
+          <!-- ATM PIN Input -->
+          <div class="form-group" style="margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label for="transfer-pin-input"
+                style="font-weight: 600; font-size: 0.9rem; color: var(--text-primary); margin: 0;">
+                4-Digit Security ATM PIN
+              </label>
+              <button type="button" id="toggle-keypad-btn"
+                style="background: none; border: none; font-size: 0.82rem; color: var(--accent); cursor: pointer; font-weight: 600;">
+                Show Numeric Keypad
+              </button>
+            </div>
+            <div class="pin-input-group">
+              <input type="password" id="transfer-pin-input" class="form-control" placeholder="••••" maxlength="4"
+                autocomplete="off" required style="font-size: 1.4rem; letter-spacing: 8px; text-align: center;">
+              <button type="button" id="toggle-pin-visibility-btn" class="pin-toggle-btn"
+                aria-label="Toggle PIN Visibility">
+                <svg id="pin-eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 6px; text-align: center;">
+              Mandatory verification required to authorize ledger settlement.
+            </div>
+
+            <!-- Optional Keypad UI -->
+            <div id="transfer-keypad" class="numeric-keypad" style="display: none;">
+              <button type="button" class="keypad-btn" data-key="1">1</button>
+              <button type="button" class="keypad-btn" data-key="2">2</button>
+              <button type="button" class="keypad-btn" data-key="3">3</button>
+              <button type="button" class="keypad-btn" data-key="4">4</button>
+              <button type="button" class="keypad-btn" data-key="5">5</button>
+              <button type="button" class="keypad-btn" data-key="6">6</button>
+              <button type="button" class="keypad-btn" data-key="7">7</button>
+              <button type="button" class="keypad-btn" data-key="8">8</button>
+              <button type="button" class="keypad-btn" data-key="9">9</button>
+              <button type="button" class="keypad-btn" data-action="clear"
+                style="font-size: 0.85rem; color: #B54747;">CLR</button>
+              <button type="button" class="keypad-btn" data-key="0">0</button>
+              <button type="button" class="keypad-btn" data-action="backspace" style="font-size: 0.85rem;">⌫</button>
+            </div>
+          </div>
+
+          <!-- High-Security Mobile OTP Verification Input (When enabled) -->
+          <div id="transfer-otp-group" class="form-group" style="margin-bottom: 20px; display: none; background: rgba(193, 139, 99, 0.08); border: 1px solid rgba(193, 139, 99, 0.3); border-radius: var(--radius-sm); padding: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label for="transfer-otp-input" style="font-weight: 700; font-size: 0.9rem; color: var(--accent); margin: 0; display: flex; align-items: center; gap: 6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                Mobile SMS OTP Required
+              </label>
+              <button type="button" id="btn-request-transfer-otp" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.78rem;">
+                Send OTP
+              </button>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 10px;" id="transfer-otp-hint">
+              High-security transfer protection is enabled. An SMS code will be sent to your registered mobile.
+            </div>
+            <input type="text" id="transfer-otp-input" class="form-control" placeholder="••••••" maxlength="6" autocomplete="off" style="font-size: 1.25rem; letter-spacing: 6px; text-align: center; font-weight: 700;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.8rem; color: var(--text-secondary);">
+              <span id="transfer-otp-timer-display" style="display: none;">Expires in: <strong>05:00</strong></span>
+              <span id="transfer-otp-status" style="color: var(--accent);"></span>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div style="display: flex; gap: 12px; margin-top: 24px;">
+            <button type="button" id="btn-back-to-step1" class="btn btn-secondary" style="flex: 1;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Edit Details</span>
+            </button>
+            <button type="submit" id="btn-confirm-transfer" class="btn btn-primary" style="flex: 2;">
+              <span>Confirm & Transfer</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- STEP 3: SUCCESSFUL TRANSFER RECEIPT -->
+      <section id="step-3-panel" class="receipt-card" style="display: none;">
+        <div class="receipt-header">
+          <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px;">
+            <div class="brand-icon" style="width: 32px; height: 32px; padding: 2px;">
+              <img src="images/vaultx-icon.png" alt="VaultX" class="brand-icon-img">
+            </div>
+            <span
+              style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary); letter-spacing: 0.5px;">Vault<span
+                style="color: var(--accent);">X</span></span>
+          </div>
+          <div class="receipt-status-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>TRANSFER SUCCESSFUL</span>
+          </div>
+          <div class="receipt-amount-display" id="receipt-amount-val">-$0.00</div>
+          <div class="receipt-amount-display" id="receipt-amount-val">-₹0.00</div>
+          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Funds settled immediately via
+            atomic Core Java transaction</div>
+        </div>
+
+        <!-- Receipt Metadata Table -->
+        <div class="receipt-details-table">
+          <div class="receipt-table-row">
+            <span class="receipt-table-label">Transaction Reference</span>
+            <span class="receipt-table-val">
+              <span class="receipt-ref-code" id="receipt-ref-code">TXF-2026-000000</span>
+              <button type="button" id="copy-ref-btn"
+                style="background: none; border: none; cursor: pointer; color: var(--accent); margin-left: 6px; padding: 2px;"
+                title="Copy Reference">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </span>
+          </div>
+          <div class="receipt-table-row">
+            <span class="receipt-table-label">Date & Time</span>
+            <span class="receipt-table-val" id="receipt-timestamp">--</span>
+          </div>
+          <div class="receipt-table-row">
+            <span class="receipt-table-label">Sender Account</span>
+            <span class="receipt-table-val" id="receipt-sender-acc">•••• •••• ••••</span>
+          </div>
+          <div class="receipt-table-row">
+            <span class="receipt-table-label">Sender Name</span>
+            <span class="receipt-table-val" id="receipt-sender-name">--</span>
+          </div>
+          <div class="receipt-table-row">
+            <span class="receipt-table-label">Recipient Account</span>
+            <span class="receipt-table-val" id="receipt-recipient-acc">•••• •••• ••••</span>
+          </div>
+          <div class="receipt-table-row">
+            <span class="receipt-table-label">Recipient Name</span>
+            <span class="receipt-table-val" id="receipt-recipient-name">--</span>
+          </div>
+          <div class="receipt-table-row">
+            <span class="receipt-table-label">Transfer Note</span>
+            <span class="receipt-table-val" id="receipt-note">--</span>
+          </div>
+          <div class="receipt-table-row">
+            <span class="receipt-table-label">Transfer Fee</span>
+            <span class="receipt-table-val" style="color: #287D5A;">$0.00 (Zero Fee)</span>
+            <span class="receipt-table-val" style="color: #287D5A;">₹0.00 (Zero Fee)</span>
+          </div>
+          <div class="receipt-table-row"
+            style="background: var(--input-bg); padding: 12px 14px; border-radius: 6px; margin-top: 8px;">
+            <span class="receipt-table-label" style="font-weight: 700; color: var(--text-primary);">Updated Available
+              Balance</span>
+            <span class="receipt-table-val" id="receipt-new-balance"
+              style="font-size: 1.1rem; color: var(--accent); font-weight: 700;">$0.00</span>
+            <span class="receipt-table-val" id="receipt-new-balance"
+              style="font-size: 1.1rem; color: var(--accent); font-weight: 700;">₹0.00</span>
+          </div>
+        </div>
+
+        <!-- Receipt Action Buttons -->
+        <div class="receipt-actions" style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a id="btn-view-digital-receipt" href="receipt.html" class="btn btn-primary"
+            style="flex: 1 1 100%; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span>View Official Digital ATM Receipt</span>
+          </a>
+          <button type="button" id="print-receipt-btn" class="btn btn-secondary" style="flex: 1;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>Print Receipt</span>
+          </button>
+          <button type="button" id="new-transfer-btn" class="btn btn-secondary" style="flex: 1;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>New Transfer</span>
+          </button>
+          <a href="dashboard.html" class="btn btn-outline"
+            style="flex: 1; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <span>Dashboard</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Core JavaScript modules -->
+  <script src="js/api.js"></script>
+  <script src="js/currency.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/transfer.js"></script>
+</body>
+
+</html>

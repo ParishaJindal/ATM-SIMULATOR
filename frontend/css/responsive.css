@@ -1,0 +1,170 @@
+/* ========================================================
+   VAULTX ATM SIMULATION SYSTEM - RESPONSIVE STYLING (responsive.css)
+   Course: Programming in Java (25CSE0202)
+   Brand Identity: Slate & Copper (Dark) / Ivory & Copper (Light)
+======================================================== */
+
+/* Tablet & Smaller Desktops (max-width: 992px) */
+@media (max-width: 992px) {
+  .welcome-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .balance-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 24px 20px;
+  }
+
+  .balance-amount {
+    font-size: 2.3rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile Devices (max-width: 768px) */
+@media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .nav-link {
+    font-size: 0.85rem;
+    padding: 6px 10px;
+  }
+
+  .theme-toggle-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+
+  .auth-card {
+    padding: 26px 20px;
+  }
+
+  .auth-title {
+    font-size: 1.35rem;
+  }
+
+  .actions-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .toolbar-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .toolbar-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .filter-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-btn {
+    flex: 1;
+    text-align: center;
+    padding: 8px 6px;
+  }
+
+  .search-box {
+    width: 100%;
+    min-width: 100%;
+  }
+
+  .tx-table th, .tx-table td {
+    padding: 10px 12px;
+    font-size: 0.84rem;
+  }
+
+  #toast-container {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: 100%;
+  }
+
+  .modal-content {
+    padding: 24px 20px;
+  }
+
+  .security-grid, .profile-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .security-overview-card, .profile-hero-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .security-items-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+/* Small Smart Phones (max-width: 480px) */
+@media (max-width: 480px) {
+  .welcome-text h1 {
+    font-size: 1.4rem;
+  }
+
+  .balance-amount {
+    font-size: 2rem;
+  }
+
+  .currency-symbol {
+    font-size: 1.3rem;
+  }
+
+  .keypad-grid {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .keypad-btn {
+    padding: 10px 6px;
+    font-size: 1rem;
+  }
+
+  .btn {
+    padding: 10px 16px;
+    font-size: 0.88rem;
+  }
+}

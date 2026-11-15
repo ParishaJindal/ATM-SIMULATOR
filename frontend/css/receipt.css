@@ -1,0 +1,645 @@
+/* ==========================================================================
+   VaultX — Digital ATM Receipt Stylesheet
+   Theme Reactive: Slate & Copper Dark Mode & Ivory & Copper Light Mode
+   Dedicated @media print styling for clean white paper printing and PDF save
+   ========================================================================== */
+
+/* Page Container Layout */
+.receipt-page-container {
+  max-width: 960px;
+  margin: 32px auto;
+  padding: 0 20px 60px;
+}
+
+/* Breadcrumb & Status Bar */
+.receipt-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.receipt-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.receipt-breadcrumb a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.receipt-breadcrumb a:hover {
+  color: var(--accent);
+}
+
+.receipt-breadcrumb .separator {
+  color: var(--border-color);
+}
+
+.receipt-breadcrumb .current {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.receipt-status-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: #10B981;
+  background: rgba(16, 185, 129, 0.12);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.receipt-status-notice .status-dot {
+  width: 7px;
+  height: 7px;
+  background-color: #10B981;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+}
+
+/* Loading & Error States */
+.receipt-loading-card,
+.receipt-error-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 50px 30px;
+  text-align: center;
+  max-width: 500px;
+  margin: 40px auto;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.receipt-loading-card p {
+  color: var(--text-secondary);
+  margin-top: 16px;
+  font-size: 0.95rem;
+}
+
+.receipt-error-card .error-icon-box {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(239, 68, 68, 0.15);
+  border-radius: 50%;
+  color: #EF4444;
+}
+
+.receipt-error-card h2 {
+  font-size: 1.35rem;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.receipt-error-card p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-bottom: 24px;
+}
+
+.receipt-error-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Dual Column Wrapper: Receipt Paper + Action Side Panel */
+.receipt-wrapper {
+  display: grid;
+  grid-template-columns: minmax(360px, 460px) minmax(280px, 380px);
+  justify-content: center;
+  gap: 36px;
+  align-items: start;
+}
+
+/* ==========================================================================
+   THE OFFICIAL ATM PAPER RECEIPT CARD
+   ========================================================================== */
+.receipt-paper {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 34px 30px 28px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+/* Header */
+.receipt-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.receipt-emblem-wrap {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 10px;
+  border-radius: 12px;
+  background: #111721;
+  border: 1.5px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(193, 139, 99, 0.2);
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.receipt-emblem-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.receipt-bank-name {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.receipt-accent {
+  color: var(--accent);
+}
+
+.receipt-system-tag {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.receipt-title-badge {
+  margin-top: 12px;
+}
+
+.receipt-doc-title {
+  display: inline-block;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.receipt-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.receipt-status-pill.status-successful {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10B981;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+/* Dividers */
+.receipt-divider {
+  width: 100%;
+  margin: 18px 0;
+}
+
+.receipt-divider.dashed {
+  border-top: 1.5px dashed var(--border-color);
+}
+
+.receipt-divider.solid {
+  border-top: 1px solid var(--border-color);
+}
+
+/* Metadata Key-Value Rows */
+.receipt-meta-grid,
+.receipt-transfer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.89rem;
+}
+
+.receipt-row .label {
+  color: var(--text-secondary);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.receipt-row .value {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: right;
+  word-break: break-all;
+}
+
+.receipt-row .value.highlight {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.receipt-row .value.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  letter-spacing: 0.5px;
+}
+
+.receipt-row .value.font-bold {
+  font-weight: 700;
+}
+
+.receipt-row .value.italic {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+/* Transfer Participant Section */
+.transfer-box-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+/* Financial Highlight Box */
+.receipt-financial-box {
+  background: rgba(193, 139, 99, 0.08);
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin: 20px 0 16px;
+}
+
+.financial-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.financial-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.financial-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.financial-row.amount-row .financial-value {
+  color: var(--accent);
+  font-size: 1.25rem;
+}
+
+.financial-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 10px 0;
+  opacity: 0.6;
+}
+
+.status-confirm-row {
+  margin-top: 6px;
+  padding: 0 4px;
+}
+
+.status-completed {
+  color: #10B981 !important;
+  font-weight: 700;
+}
+
+/* Receipt Footer */
+.receipt-footer {
+  text-align: center;
+  margin-top: 14px;
+}
+
+.footer-primary {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.footer-simulation-notice {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin-bottom: 18px;
+  padding: 0 8px;
+}
+
+/* Barcode Simulation */
+.receipt-barcode-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.simulated-barcode {
+  width: 180px;
+  height: 36px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--text-primary),
+    var(--text-primary) 2px,
+    transparent 2px,
+    transparent 4px,
+    var(--text-primary) 4px,
+    var(--text-primary) 7px,
+    transparent 7px,
+    transparent 8px,
+    var(--text-primary) 8px,
+    var(--text-primary) 12px,
+    transparent 12px,
+    transparent 15px
+  );
+  opacity: 0.75;
+}
+
+.barcode-text {
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   ACTIONS SIDE PANEL
+   ========================================================================== */
+.receipt-actions-panel .actions-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 28px 24px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+.actions-card h3 {
+  font-size: 1.15rem;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.actions-hint {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+
+.action-buttons-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.navigation-links-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 18px;
+}
+
+.nav-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.nav-back-link:hover {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+
+/* ==========================================================================
+   DEDICATED @MEDIA PRINT STYLES
+   Prints ONLY the clean official receipt slip on white paper
+   ========================================================================== */
+@media print {
+  @page {
+    size: auto;
+    margin: 8mm 12mm;
+  }
+
+  /* Hide entire page chrome, navbars, side panels, and chat */
+  .no-print,
+  .app-header,
+  .receipt-top-bar,
+  .receipt-actions-panel,
+  .toast-container,
+  .theme-toggle-btn {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    font-size: 11pt !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .receipt-page-container {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .receipt-wrapper {
+    display: block !important;
+  }
+
+  .receipt-paper {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    border: 1.5px solid #1F2937 !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    max-width: 440px !important;
+    margin: 0 auto !important;
+    padding: 24px 20px !important;
+  }
+
+  .receipt-bank-name {
+    color: #111827 !important;
+  }
+
+  .receipt-accent {
+    color: #8C5628 !important; /* Rich copper visible on white paper */
+  }
+
+  .receipt-doc-title {
+    color: #8C5628 !important;
+  }
+
+  .receipt-system-tag {
+    color: #4B5563 !important;
+  }
+
+  .receipt-emblem-wrap {
+    border-color: #8C5628 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .receipt-status-pill.status-successful {
+    background: #DCFCE7 !important;
+    color: #15803D !important;
+    border-color: #86EFAC !important;
+  }
+
+  .receipt-divider.dashed {
+    border-top: 1.5px dashed #4B5563 !important;
+  }
+
+  .receipt-divider.solid {
+    border-top: 1px solid #4B5563 !important;
+  }
+
+  .receipt-row .label {
+    color: #4B5563 !important;
+  }
+
+  .receipt-row .value {
+    color: #111827 !important;
+  }
+
+  .receipt-row .value.highlight {
+    color: #8C5628 !important;
+  }
+
+  .receipt-financial-box {
+    background: #F9FAFB !important;
+    border: 1.5px solid #8C5628 !important;
+  }
+
+  .financial-label {
+    color: #4B5563 !important;
+  }
+
+  .financial-value {
+    color: #111827 !important;
+  }
+
+  .financial-row.amount-row .financial-value {
+    color: #8C5628 !important;
+  }
+
+  .footer-primary {
+    color: #111827 !important;
+  }
+
+  .footer-simulation-notice {
+    color: #6B7280 !important;
+  }
+
+  .simulated-barcode {
+    background: repeating-linear-gradient(
+      90deg,
+      #111827,
+      #111827 2px,
+      transparent 2px,
+      transparent 4px,
+      #111827 4px,
+      #111827 7px,
+      transparent 7px,
+      transparent 8px,
+      #111827 8px,
+      #111827 12px,
+      transparent 12px,
+      transparent 15px
+    ) !important;
+    opacity: 1 !important;
+  }
+
+  .barcode-text {
+    color: #4B5563 !important;
+  }
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 768px) {
+  .receipt-wrapper {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .receipt-paper {
+    padding: 24px 18px;
+  }
+
+  .receipt-financial-box {
+    padding: 14px 14px;
+  }
+
+  .financial-value {
+    font-size: 1.05rem;
+  }
+
+  .financial-row.amount-row .financial-value {
+    font-size: 1.15rem;
+  }
+}
+

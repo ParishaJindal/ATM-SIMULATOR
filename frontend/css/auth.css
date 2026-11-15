@@ -1,0 +1,316 @@
+/* ========================================================
+   VAULTX ATM SIMULATION SYSTEM - AUTHENTICATION STYLES (auth.css)
+   Course: Programming in Java (25CSE0202)
+   Brand Identity: Slate & Copper (Dark) / Ivory & Copper (Light)
+   ======================================================== */
+
+/* Tab Navigation for Dual-Mode Login */
+.auth-tabs {
+  display: flex;
+  background: var(--input-bg, #252B32);
+  border: 1px solid var(--border-color, #3A414A);
+  border-radius: var(--radius-md, 10px);
+  padding: 4px;
+  margin-bottom: 24px;
+  gap: 4px;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  background: transparent;
+  color: var(--text-secondary, #8F9BA8);
+  border: none;
+  border-radius: calc(var(--radius-md, 10px) - 3px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.auth-tab:hover {
+  color: var(--text-primary, #E5E7EB);
+  background: var(--hover-bg, #343C45);
+}
+
+.auth-tab.active {
+  background: var(--accent, #C18B63);
+  color: var(--button-text, #1E2329);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Password Toggle Icon */
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--text-secondary, #8F9BA8);
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: color 0.15s ease;
+  z-index: 2;
+}
+
+.password-toggle-btn:hover {
+  color: var(--accent, #C18B63);
+}
+
+/* Password Strength Meter */
+.password-strength-container {
+  margin-top: 8px;
+  margin-bottom: 14px;
+}
+
+.strength-meter-bar {
+  display: flex;
+  gap: 4px;
+  height: 4px;
+  background: var(--input-bg, #252B32);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.strength-segment {
+  flex: 1;
+  height: 100%;
+  background: var(--border-color, #3A414A);
+  border-radius: 999px;
+  transition: background-color 0.25s ease;
+}
+
+.strength-segment.active-weak {
+  background: #E53935;
+}
+
+.strength-segment.active-fair {
+  background: #FB8C00;
+}
+
+.strength-segment.active-good {
+  background: #43A047;
+}
+
+.strength-segment.active-strong {
+  background: var(--accent, #C18B63);
+}
+
+.strength-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-secondary, #8F9BA8);
+}
+
+.strength-text {
+  font-weight: 600;
+}
+
+/* Password Requirements Checklist */
+.password-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  font-size: 0.75rem;
+  color: var(--text-secondary, #8F9BA8);
+}
+
+.password-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s ease;
+}
+
+.password-checklist li.met {
+  color: #43A047;
+}
+
+.password-checklist li svg {
+  flex-shrink: 0;
+}
+
+/* 6-Digit OTP Box Grid */
+.otp-inputs-grid {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 22px 0 26px;
+}
+
+.otp-digit-input {
+  width: 48px;
+  height: 56px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-family: 'Courier New', Courier, monospace;
+  text-align: center;
+  background: var(--input-bg, #252B32);
+  border: 1.5px solid var(--border-color, #3A414A);
+  border-radius: var(--radius-md, 10px);
+  color: var(--text-primary, #E5E7EB);
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.otp-digit-input:focus {
+  border-color: var(--accent, #C18B63);
+  box-shadow: 0 0 0 3px rgba(193, 139, 99, 0.25);
+  transform: translateY(-2px);
+}
+
+.otp-digit-input.filled {
+  border-color: var(--accent, #C18B63);
+  background: var(--hover-bg, #343C45);
+}
+
+/* Timer and Resend Actions */
+.otp-status-banner {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(193, 139, 99, 0.12);
+  color: var(--accent, #C18B63);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid rgba(193, 139, 99, 0.25);
+  margin-bottom: 12px;
+}
+
+.resend-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #8F9BA8);
+}
+
+.resend-link-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent, #C18B63);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  font-size: inherit;
+}
+
+.resend-link-btn:disabled {
+  color: var(--text-secondary, #8F9BA8);
+  opacity: 0.6;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+/* Secondary Links Footer */
+.auth-footer-links {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--text-secondary, #8F9BA8);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-footer-links a {
+  color: var(--accent, #C18B63);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.auth-footer-links a:hover {
+  color: var(--accent-hover, #D4A17D);
+  text-decoration: underline;
+}
+
+/* ATM PIN Setup Box */
+.pin-setup-box {
+  background: var(--input-bg, #252B32);
+  border: 1px solid var(--border-color, #3A414A);
+  border-radius: var(--radius-md, 10px);
+  padding: 16px;
+  margin-top: 16px;
+  margin-bottom: 20px;
+}
+
+.pin-setup-box-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary, #E5E7EB);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pin-setup-box-desc {
+  font-size: 0.78rem;
+  color: var(--text-secondary, #8F9BA8);
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+/* Step Wizard Progress */
+.auth-step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.auth-step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-color, #3A414A);
+  transition: all 0.25s ease;
+}
+
+.auth-step-dot.active {
+  width: 24px;
+  border-radius: 999px;
+  background: var(--accent, #C18B63);
+}
+
+@media (max-width: 480px) {
+  .otp-digit-input {
+    width: 40px;
+    height: 48px;
+    font-size: 1.3rem;
+  }
+  .otp-inputs-grid {
+    gap: 6px;
+  }
+  .password-checklist {
+    grid-template-columns: 1fr;
+  }
+}
+

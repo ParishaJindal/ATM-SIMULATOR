@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VaultX | User Dashboard</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="images/vaultx-icon.png">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/currency.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="app-header">
+    <div class="container header-content">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-icon">
+          <img src="images/vaultx-icon.png" alt="VaultX Logo" class="brand-icon-img">
+        </div>
+        <span class="brand-name">Vault<span class="brand-accent">X</span></span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
+          <li><a href="balance.html" class="nav-link">Balance</a></li>
+          <li><a href="deposit.html" class="nav-link">Deposit</a></li>
+          <li><a href="withdraw.html" class="nav-link">Withdraw</a></li>
+          <li><a href="transfer.html" class="nav-link">Transfer</a></li>
+          <li><a href="transactions.html" class="nav-link">History</a></li>
+          <li><a href="analytics.html" class="nav-link">Analytics</a></li>
+          <li><a href="profile.html" class="nav-link">My Account</a></li>
+          <li id="currency-selector-container"></li>
+          <li>
+            <button type="button" class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+          </li>
+          <li>
+            <button id="logout-btn" class="btn btn-danger" style="padding: 8px 16px; font-size: 0.88rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+              <span>Logout</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Layout -->
+  <main class="container dashboard-layout">
+
+    <!-- Welcome & Account Identity Banner -->
+    <section class="welcome-banner">
+      <div class="welcome-user-block">
+        <div id="user-avatar" class="user-avatar-circle" title="User Avatar">VX</div>
+        <div class="welcome-text">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+            <span class="account-badge-pill">
+              <span class="status-indicator"></span> Account: <span id="account-status-text">Active</span>
+            </span>
+            <span id="user-verified-badge" class="verified-badge-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+              Verified
+            </span>
+            <span class="account-badge-pill">
+              Account No: <strong id="account-number-display">•••• •••• ••••</strong>
+            </span>
+          </div>
+          <h1>Welcome back, <span id="holder-name" style="color: var(--accent);">Valued Customer</span>!</h1>
+          <p style="color: var(--text-secondary); font-size: 0.92rem;">VaultX Personal Banking Portal &bull; Protected by PBKDF2 & Salted SHA-256</p>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="profile.html" class="btn btn-secondary" style="font-size: 0.88rem;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>My Profile</span>
+        </a>
+        <a href="security.html" class="btn btn-secondary" style="font-size: 0.88rem;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span>Security</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Available Balance Card -->
+    <section class="balance-card">
+      <div class="balance-info">
+        <div class="balance-label">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+          Current Available Balance
+        </div>
+        <div class="balance-amount">
+          <span class="currency-symbol">₹</span>
+          <span id="balance-display">0.00</span>
+          <button type="button" id="toggle-balance-btn" class="balance-toggle-btn" aria-label="Toggle Balance Visibility" title="Show/Hide Balance">
+            <svg id="balance-eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
+        <div id="balance-conversion-note" class="currency-conversion-banner" style="display: none;"></div>
+        <span style="font-size: 0.82rem; color: var(--balance-card-subtext); margin-top: 6px; display: block;">Authoritative real-time balance retrieved from Core Java database layer</span>
+      </div>
+      <div class="balance-actions">
+        <a href="deposit.html" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Deposit Money</span>
+        </a>
+        <a href="withdraw.html" class="btn btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Withdraw Cash</span>
+        </a>
+        <a href="transfer.html" class="btn btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+          <span>Transfer Money</span>
+        </a>
+        <a href="transactions.html" class="btn btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line></svg>
+          <span>View History</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Quick Banking Actions (6 Clean Professional Cards) -->
+    <section>
+      <h2 class="actions-section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        Quick Banking Actions
+      </h2>
+      <div class="actions-grid">
+        <!-- 1. Check Balance -->
+        <a href="balance.html" class="action-card">
+          <div class="action-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          </div>
+          <h3 class="action-title">Check Balance</h3>
+          <p class="action-desc">View official balance inquiry, ledger breakdown, and verified account standing.</p>
+        </a>
+
+        <!-- 2. Deposit Funds -->
+        <a href="deposit.html" class="action-card">
+          <div class="action-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          </div>
+          <h3 class="action-title">Deposit Money</h3>
+          <p class="action-desc">Credit cash atomically with transactional commit() and audit logging.</p>
+        </a>
+
+        <!-- 3. Withdraw Cash -->
+        <a href="withdraw.html" class="action-card">
+          <div class="action-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle></svg>
+          </div>
+          <h3 class="action-title">Withdraw Cash</h3>
+          <p class="action-desc">Dispense funds safely with real-time balance checks and concurrency protection.</p>
+        </a>
+
+        <!-- 4. Transfer Money -->
+        <a href="transfer.html" class="action-card">
+          <div class="action-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+          </div>
+          <h3 class="action-title">Transfer Money</h3>
+          <p class="action-desc">Send funds to any registered VaultX account with instant atomic settlement.</p>
+        </a>
+
+        <!-- 5. Transaction History -->
+        <a href="transactions.html" class="action-card">
+          <div class="action-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+          </div>
+          <h3 class="action-title">Transaction History</h3>
+          <p class="action-desc">Filter personal transactions, view ledger entries, and download CSV receipts.</p>
+        </a>
+
+        <!-- 6. Transaction Analytics -->
+        <a href="analytics.html" class="action-card" style="border-color: var(--accent);">
+          <div class="action-icon-box" style="color: var(--accent); background: var(--active-bg); border-color: var(--accent);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          </div>
+          <h3 class="action-title" style="color: var(--accent);">Financial Analytics</h3>
+          <p class="action-desc">Inspect interactive charts, monthly cash flow, category breakdowns, and balance trends.</p>
+        </a>
+
+        <!-- 7. My Profile -->
+        <a href="profile.html" class="action-card">
+          <div class="action-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </div>
+          <h3 class="action-title">My Profile</h3>
+          <p class="action-desc">Manage personal contact details, email verification, and account information.</p>
+        </a>
+
+        <!-- 8. Security Settings -->
+        <a href="security.html" class="action-card">
+          <div class="action-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </div>
+          <h3 class="action-title">Security Settings</h3>
+          <p class="action-desc">Change login password, update 4-digit ATM PIN, and manage active device sessions.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Account Activity & Analytics -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 30px;">
+      
+      <!-- Left: Recent Transactions (Live DB data) -->
+      <section class="recent-activity-card" style="margin-bottom: 0;">
+        <div class="recent-activity-header">
+          <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            Recent Transactions
+          </h2>
+          <a href="transactions.html" style="font-size: 0.85rem; font-weight: 600; color: var(--accent);">View All &rarr;</a>
+        </div>
+        <div id="recent-transactions-list">
+          <div style="text-align: center; padding: 24px 0; color: var(--text-secondary); font-size: 0.9rem;">
+            Loading recent transactions...
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Financial Stream API Stats Grid -->
+      <section style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">Total Deposits (Stream Aggregated)</div>
+            <div id="stat-total-deposits" class="stat-val">₹0.00</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">Total Withdrawals (Stream Aggregated)</div>
+            <div id="stat-total-withdrawals" class="stat-val">₹0.00</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">Total Completed Operations</div>
+            <div id="stat-tx-count" class="stat-val">0</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Security & Protection Overview Bar -->
+    <section class="security-overview-card">
+      <div class="security-items-row">
+        <div class="sec-pill-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span>Email Verification: <strong>Verified</strong></span>
+        </div>
+        <div class="sec-pill-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span>ATM PIN: <strong>Set & Active</strong></span>
+        </div>
+        <div class="sec-pill-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Password Encryption: <strong>PBKDF2 (65,536 iters)</strong></span>
+        </div>
+      </div>
+      <div>
+        <a href="security.html" class="btn btn-secondary" style="font-size: 0.85rem; padding: 6px 14px;">Manage Security &rarr;</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Page Footer -->
+  <footer class="app-footer">
+    <div class="container">
+      <p>Course: Programming in Java (25CSE0202) &bull; ATM Simulation System &bull; Powered by Core Java 21, JDBC & SQLite/MySQL</p>
+    </div>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script src="js/theme.js"></script>
+  <script src="js/currency.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

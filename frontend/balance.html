@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VaultX | Account Balance</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="images/vaultx-icon.png">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/currency.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+  <!-- Navigation Header -->
+  <header class="app-header">
+    <div class="container header-content">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="images/vaultx-icon.png" alt="VaultX Logo" class="brand-icon-img">
+        </div>
+        <span class="brand-name">Vault<span class="brand-accent">X</span></span>
+      </div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+          <li><a href="balance.html" class="nav-link active">Balance</a></li>
+          <li><a href="deposit.html" class="nav-link">Deposit</a></li>
+          <li><a href="withdraw.html" class="nav-link">Withdraw</a></li>
+          <li><a href="transfer.html" class="nav-link">Transfer</a></li>
+          <li><a href="transactions.html" class="nav-link">History</a></li>
+          <li><a href="analytics.html" class="nav-link">Analytics</a></li>
+          <li><a href="profile.html" class="nav-link">My Account</a></li>
+          <li id="currency-selector-container"></li>
+          <li>
+            <button type="button" class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+          </li>
+          <li>
+            <button id="logout-btn" class="btn btn-danger"
+              style="padding: 8px 16px; font-size: 0.88rem;">Logout</button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 36px; padding-bottom: 60px;">
+    <!-- Navigation Back Link -->
+    <div style="margin-bottom: 20px;">
+      <a href="dashboard.html"
+        style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--text-muted);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back to Dashboard</span>
+      </a>
+    </div>
+
+    <!-- Balance Ledger Card -->
+    <div class="card" style="max-width: 680px; margin: 0 auto; position: relative; overflow: hidden;">
+      <div style="position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent);"></div>
+
+      <div
+        style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+        <div>
+          <span
+            style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);">Official
+            Account Balance Statement</span>
+          <h1 style="font-size: 1.8rem; font-weight: 700; color: var(--text-primary); margin-top: 4px;">Account Inquiry
+          </h1>
+        </div>
+        <button id="refresh-balance-btn" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;"
+          title="Refresh live balance from database">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+
+      <!-- Main Balance Display -->
+      <div
+        style="text-align: center; padding: 24px 0 32px; background: var(--surface-alt); border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 28px;">
+        <span
+          style="font-size: 0.88rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em;">Current
+          Available Balance</span>
+        <div
+          style="font-size: 3.5rem; font-weight: 800; color: var(--accent); margin: 6px 0; letter-spacing: -0.03em; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <span>$</span><span id="balance-amount">0.00</span>
+          <span id="balance-currency-symbol">₹</span><span id="balance-amount">0.00</span>
+          <button type="button" id="toggle-balance-btn" class="balance-toggle-btn"
+            aria-label="Toggle Balance Visibility" title="Show/Hide Balance"
+            style="width: 36px; height: 36px; background: var(--active-bg); border: 1px solid var(--border-color); color: var(--text-primary);">
+            <svg id="balance-eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <span style="font-size: 0.82rem; color: var(--text-secondary);">Funds available for immediate ATM
+          withdrawal</span>
+        <div id="balance-conversion-note" class="currency-conversion-banner"
+          style="display: none; justify-content: center; margin: 10px auto 0; max-width: 520px;"></div>
+        <span style="font-size: 0.82rem; color: var(--text-secondary); display: block; margin-top: 8px;">Funds available
+          for immediate ATM withdrawal</span>
+      </div>
+
+      <!-- Account Metadata Details -->
+      <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px;">
+        <div
+          style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+          <span style="color: var(--text-secondary); font-size: 0.92rem;">Primary Account Holder</span>
+          <strong id="balance-holder-name" style="color: var(--text-primary);">Loading...</strong>
+        </div>
+        <div
+          style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+          <span style="color: var(--text-secondary); font-size: 0.92rem;">Account Classification</span>
+          <span id="balance-account-type" style="color: var(--text-primary); font-weight: 600;">VaultX Standard
+            Savings</span>
+        </div>
+        <div
+          style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+          <span style="color: var(--text-secondary); font-size: 0.92rem;">Masked Account Number</span>
+          <strong id="balance-account-number" style="font-family: monospace; color: var(--text-primary);">•••• ••••
+            ••••</strong>
+        </div>
+        <div
+          style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+          <span style="color: var(--text-secondary); font-size: 0.92rem;">Account Standing</span>
+          <span id="balance-status" class="badge-pill badge-deposit">ACTIVE</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 10px 0;">
+          <span style="color: var(--text-secondary); font-size: 0.92rem;">Last Server Verification</span>
+          <span id="balance-timestamp" style="color: var(--text-secondary); font-size: 0.88rem;">-</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+        <button id="print-balance-btn" class="btn btn-secondary" style="flex: 1;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Print Receipt</span>
+        </button>
+        <a href="deposit.html" class="btn btn-primary" style="flex: 1;">Make a Deposit</a>
+        <a href="withdraw.html" class="btn btn-secondary" style="flex: 1;">Withdraw Cash</a>
+        <a href="transactions.html" class="btn btn-secondary" style="flex: 1;">View History</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Page Footer -->
+  <footer class="app-footer">
+    <div class="container">
+      <p>Course: Programming in Java (25CSE0202) &bull; ATM Simulation System</p>
+    </div>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script src="js/theme.js"></script>
+  <script src="js/currency.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/balance.js"></script>
+</body>
+
+</html>

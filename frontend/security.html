@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VaultX | Account Security Center</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="images/vaultx-icon.png">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/security.css">
+  <link rel="stylesheet" href="css/currency.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="app-header">
+    <div class="container header-content">
+      <a href="dashboard.html" class="brand" aria-label="VaultX Home">
+        <div class="brand-icon">
+          <img src="images/vaultx-icon.png" alt="VaultX Logo" class="brand-icon-img">
+        </div>
+        <span class="brand-name">Vault<span class="brand-accent">X</span></span>
+      </a>
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+          <li><a href="balance.html" class="nav-link">Balance</a></li>
+          <li><a href="deposit.html" class="nav-link">Deposit</a></li>
+          <li><a href="withdraw.html" class="nav-link">Withdraw</a></li>
+          <li><a href="transfer.html" class="nav-link">Transfer</a></li>
+          <li><a href="transactions.html" class="nav-link">History</a></li>
+          <li><a href="analytics.html" class="nav-link">Analytics</a></li>
+          <li><a href="security.html" class="nav-link active">Security</a></li>
+          <li><a href="profile.html" class="nav-link">My Account</a></li>
+          <li id="currency-selector-container"></li>
+          <li>
+            <button type="button" class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+          </li>
+          <li>
+            <button id="logout-btn" class="btn btn-danger" style="padding: 8px 16px; font-size: 0.88rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+              <span>Logout</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Security Layout -->
+  <main class="container security-layout">
+
+    <!-- Breadcrumb -->
+    <div class="sec-breadcrumb-row">
+      <nav class="sec-breadcrumb" aria-label="Breadcrumb">
+        <a href="dashboard.html">Dashboard</a>
+        <span class="sec-breadcrumb-sep">&rsaquo;</span>
+        <a href="profile.html">My Account</a>
+        <span class="sec-breadcrumb-sep">&rsaquo;</span>
+        <span class="sec-breadcrumb-current">Security Center</span>
+      </nav>
+      <div class="sec-quick-links">
+        <a href="profile.html" class="sec-link-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Personal Profile</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Hero Header -->
+    <section class="security-hero-card">
+      <div class="security-hero-left">
+        <div class="security-hero-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+        <div class="security-hero-info">
+          <h1>Account Security Center</h1>
+          <p class="security-hero-sub">Monitor your account activity and manage your security settings.</p>
+          <div class="security-specs-bar">
+            <span>Enterprise Cryptographic Protection</span> &bull; 
+            <span>PBKDF2 Password Key Derivation</span> &bull; 
+            <span>Opaque Session Token Hashes</span>
+          </div>
+        </div>
+      </div>
+      <div class="security-hero-right">
+        <span id="hero-status-pill" class="badge-pill badge-deposit">
+          <span class="status-dot online"></span>
+          <span id="hero-status-text">Account: Active</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Quick Navigation Sub-Bar -->
+    <div class="sec-nav-pills" role="navigation" aria-label="Security Section Navigation">
+      <a href="#overview-section" class="sec-pill-btn active">Overview</a>
+      <a href="#sessions-section" class="sec-pill-btn">Active Sessions</a>
+      <a href="#login-activity-section" class="sec-pill-btn">Login Activity</a>
+      <a href="#failed-attempts-section" class="sec-pill-btn">Failed Attempts</a>
+      <a href="#credentials-section" class="sec-pill-btn">Credentials</a>
+      <a href="#events-section" class="sec-pill-btn">Audit Log</a>
+    </div>
+
+    <!-- SECTION 1: TOP 5 SECURITY OVERVIEW CARDS -->
+    <section id="overview-section" class="sec-overview-grid" aria-label="Security Summary Metrics">
+      
+      <!-- Card 1: Account Status -->
+      <div class="sec-metric-card" id="card-account-status">
+        <div class="sec-metric-head">
+          <span class="sec-metric-title">Account Status</span>
+          <div class="sec-metric-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+          </div>
+        </div>
+        <div class="sec-metric-value">
+          <span id="metric-account-status" class="status-badge status-active">Active</span>
+        </div>
+        <div class="sec-metric-sub" id="metric-account-status-sub">Lockout & Rate Limit Protected</div>
+      </div>
+
+      <!-- Card 2: Email Verification -->
+      <div class="sec-metric-card" id="card-email-verification">
+        <div class="sec-metric-head">
+          <span class="sec-metric-title">Email Verification</span>
+          <div class="sec-metric-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          </div>
+        </div>
+        <div class="sec-metric-value">
+          <span id="metric-email-status" class="status-badge status-verified">Verified</span>
+        </div>
+        <div class="sec-metric-sub" id="metric-email-address">Loading email...</div>
+      </div>
+
+      <!-- Card 3: Last Successful Login -->
+      <div class="sec-metric-card" id="card-last-login">
+        <div class="sec-metric-head">
+          <span class="sec-metric-title">Last Successful Login</span>
+          <div class="sec-metric-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+          </div>
+        </div>
+        <div class="sec-metric-value">
+          <span id="metric-last-login-time" class="metric-text-val">Current Session</span>
+        </div>
+        <div class="sec-metric-sub" id="metric-last-login-device">This Browser</div>
+      </div>
+
+      <!-- Card 4: Active Sessions -->
+      <div class="sec-metric-card" id="card-active-sessions">
+        <div class="sec-metric-head">
+          <span class="sec-metric-title">Active Sessions</span>
+          <div class="sec-metric-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+          </div>
+        </div>
+        <div class="sec-metric-value">
+          <span id="metric-active-sessions" class="metric-number-val">1</span>
+        </div>
+        <div class="sec-metric-sub">Currently authorized devices</div>
+      </div>
+
+      <!-- Card 5: Failed Login Attempts -->
+      <div class="sec-metric-card" id="card-failed-attempts">
+        <div class="sec-metric-head">
+          <span class="sec-metric-title">Failed Attempts (30d)</span>
+          <div class="sec-metric-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          </div>
+        </div>
+        <div class="sec-metric-value">
+          <span id="metric-failed-attempts" class="metric-number-val">0</span>
+        </div>
+        <div class="sec-metric-sub" id="metric-last-failed-sub">No recent failures</div>
+      </div>
+
+    </section>
+
+    <!-- SECTION 2: WHERE YOU'RE LOGGED IN (ACTIVE SESSIONS) -->
+    <section id="sessions-section" class="sec-panel">
+      <div class="sec-panel-header">
+        <div>
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+            Where You're Logged In
+          </h2>
+          <p>Review active web and ATM sessions. Revoke individual sessions or terminate all devices if you suspect unauthorized access.</p>
+        </div>
+        <div class="sec-panel-actions">
+          <button type="button" id="logout-others-btn" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.85rem;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+            <span>Log Out Other Sessions</span>
+          </button>
+          <button type="button" id="logout-all-btn" class="btn btn-danger" style="padding: 8px 14px; font-size: 0.85rem;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+            <span>Log Out All Devices</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Sessions Container -->
+      <div id="sessions-container" class="sessions-list">
+        <div class="sec-loading-state">
+          <div class="sec-spinner"></div>
+          <span>Loading authenticated sessions...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: RECENT LOGIN ACTIVITY TABLE -->
+    <section id="login-activity-section" class="sec-panel">
+      <div class="sec-panel-header">
+        <div>
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            Recent Login Activity
+          </h2>
+          <p>Chronological record of authentication events to your account, including browser, device, and result.</p>
+        </div>
+        <div class="sec-panel-actions">
+          <button type="button" id="refresh-activity-btn" class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.82rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Activity Table -->
+      <div class="table-responsive">
+        <table class="sec-table" id="login-activity-table">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Device &amp; Browser</th>
+              <th>IP Address</th>
+              <th>Login Result</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="login-activity-tbody">
+            <tr>
+              <td colspan="5" class="sec-empty-cell">Loading login history...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Activity Pagination -->
+      <div class="sec-pagination-bar" id="activity-pagination" style="display: none;">
+        <span class="sec-page-info" id="activity-page-info">Showing recent events</span>
+        <div class="sec-page-controls">
+          <button type="button" id="prev-activity-btn" class="btn btn-secondary btn-sm" disabled>Previous</button>
+          <button type="button" id="next-activity-btn" class="btn btn-secondary btn-sm">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: FAILED LOGIN ATTEMPTS & RATE LIMITING -->
+    <section id="failed-attempts-section" class="sec-panel">
+      <div class="sec-panel-header">
+        <div>
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            Failed Login Attempts &amp; Protection Policy
+          </h2>
+          <p>Rate limiting and progressive lockouts protect your account against credential stuffing and brute force attacks.</p>
+        </div>
+      </div>
+
+      <div class="sec-lockout-card">
+        <div class="sec-lockout-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </div>
+        <div class="sec-lockout-body">
+          <div class="sec-lockout-title">Three-Strikes Security Policy Active</div>
+          <p class="sec-lockout-desc">
+            Repeated incorrect login attempts may temporarily restrict access to protect your account. 
+            Three consecutive failed PIN or password attempts will place the account in a temporary locked state.
+          </p>
+          <div class="sec-lockout-stats">
+            <div class="sec-stat-pill">
+              <span class="sec-stat-label">Consecutive Failures:</span>
+              <strong id="consecutive-failures-count">0 of 3</strong>
+            </div>
+            <div class="sec-stat-pill">
+              <span class="sec-stat-label">Lockout Status:</span>
+              <span id="lockout-status-badge" class="badge-pill badge-deposit" style="padding: 2px 8px; font-size: 0.76rem;">Normal</span>
+            </div>
+            <div class="sec-stat-pill">
+              <span class="sec-stat-label">Last Failed Attempt:</span>
+              <span id="last-failed-detail">None recorded</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: CREDENTIAL & EMAIL MANAGEMENT (PASSWORD & ATM PIN & EMAIL) -->
+    <section id="credentials-section">
+      <div class="security-grid">
+
+        <!-- Column A: Change Login Password -->
+        <div class="security-card">
+          <div class="security-card-header">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              Change Web Password
+            </h2>
+            <p>Update your portal login password. Other active sessions will be invalidated automatically.</p>
+          </div>
+
+          <div id="password-change-alert" class="sec-alert" style="display: none;"></div>
+
+          <form id="change-password-form">
+            <!-- Current Password -->
+            <div class="sec-form-group">
+              <label for="current-password" class="sec-label">Current Password</label>
+              <div class="sec-input-wrap">
+                <input type="password" id="current-password" class="sec-input" required placeholder="Enter current password" autocomplete="current-password">
+                <button type="button" class="sec-eye-toggle" data-target="current-password" aria-label="Toggle Current Password">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- New Password -->
+            <div class="sec-form-group">
+              <label for="new-password" class="sec-label">New Password</label>
+              <div class="sec-input-wrap">
+                <input type="password" id="new-password" class="sec-input" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password">
+                <button type="button" class="sec-eye-toggle" data-target="new-password" aria-label="Toggle New Password">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+              <!-- Strength meter -->
+              <div class="strength-bar-wrap">
+                <div id="password-strength-bar" class="strength-bar-fill"></div>
+              </div>
+              <div class="strength-text">
+                <span id="strength-label">Strength: -</span>
+                <span class="strength-hint">Min 8 chars, uppercase, lowercase, digit, symbol</span>
+              </div>
+            </div>
+
+            <!-- Confirm New Password -->
+            <div class="sec-form-group" style="margin-bottom: 22px;">
+              <label for="confirm-password" class="sec-label">Confirm New Password</label>
+              <div class="sec-input-wrap">
+                <input type="password" id="confirm-password" class="sec-input" required placeholder="Repeat new password" autocomplete="new-password">
+                <button type="button" class="sec-eye-toggle" data-target="confirm-password" aria-label="Toggle Confirm Password">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="submit-password-btn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 11px;">
+              Update Login Password
+            </button>
+          </form>
+        </div>
+
+        <!-- Column B: Change ATM PIN -->
+        <div class="security-card" id="change-pin-section">
+          <div class="security-card-header">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><circle cx="8" cy="10" r="1"></circle><circle cx="12" cy="10" r="1"></circle><circle cx="16" cy="10" r="1"></circle><circle cx="8" cy="14" r="1"></circle><circle cx="12" cy="14" r="1"></circle><circle cx="16" cy="14" r="1"></circle></svg>
+              Change ATM PIN
+            </h2>
+            <p>Update your 4-digit ATM PIN. Salted cryptographic verification prevents brute force attacks.</p>
+          </div>
+
+          <div id="pin-change-alert" class="sec-alert" style="display: none;"></div>
+
+          <form id="change-pin-form">
+            <!-- Current PIN -->
+            <div class="sec-form-group">
+              <label for="current-pin" class="sec-label">Current ATM PIN</label>
+              <div class="sec-input-wrap">
+                <input type="password" id="current-pin" class="sec-input pin-input-field" required maxlength="4" pattern="[0-9]{4}" placeholder="••••" inputmode="numeric" autocomplete="current-password">
+                <button type="button" class="sec-eye-toggle" data-target="current-pin" aria-label="Toggle Current PIN">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- New PIN -->
+            <div class="sec-form-group">
+              <label for="new-pin" class="sec-label">New ATM PIN</label>
+              <div class="sec-input-wrap">
+                <input type="password" id="new-pin" class="sec-input pin-input-field" required maxlength="4" pattern="[0-9]{4}" placeholder="••••" inputmode="numeric" autocomplete="new-password">
+                <button type="button" class="sec-eye-toggle" data-target="new-pin" aria-label="Toggle New PIN">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+              <span class="sec-field-note">Exactly 4 digits. Sequential (1234) or repeated (0000) PINs are rejected.</span>
+            </div>
+
+            <!-- Confirm New PIN -->
+            <div class="sec-form-group" style="margin-bottom: 22px;">
+              <label for="confirm-pin" class="sec-label">Confirm New ATM PIN</label>
+              <div class="sec-input-wrap">
+                <input type="password" id="confirm-pin" class="sec-input pin-input-field" required maxlength="4" pattern="[0-9]{4}" placeholder="••••" inputmode="numeric" autocomplete="new-password">
+                <button type="button" class="sec-eye-toggle" data-target="confirm-pin" aria-label="Toggle Confirm PIN">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Action Buttons: Update PIN and Cancel -->
+            <div style="display: flex; gap: 10px;">
+              <button type="button" id="cancel-pin-btn" class="btn btn-secondary" style="flex: 1; justify-content: center; padding: 11px;">
+                Cancel
+              </button>
+              <button type="submit" id="submit-pin-btn" class="btn btn-primary" style="flex: 2; justify-content: center; padding: 11px;">
+                Update PIN
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Email Security Row -->
+      <div class="sec-email-card">
+        <div class="sec-email-left">
+          <div class="sec-email-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          </div>
+          <div>
+            <div class="sec-email-heading">Registered Contact &amp; Security Email</div>
+            <div class="sec-email-address" id="registered-email-text">Loading registered address...</div>
+            <div class="sec-email-status-line">
+              <span id="registered-email-badge" class="badge-pill badge-deposit" style="padding: 2px 8px; font-size: 0.76rem;">Verified</span>
+              <span class="sec-email-hint">Used for signing in and critical security notifications.</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <a href="profile.html" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">
+            <span>Update Email Address</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: SECURITY ACTIVITY AUDIT LOG -->
+    <section id="events-section" class="sec-panel">
+      <div class="sec-panel-header">
+        <div>
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            Security Activity Audit Log
+          </h2>
+          <p>Chronological audit trail of high-security account events such as credential changes, logins, and session terminations.</p>
+        </div>
+        <div class="sec-panel-actions">
+          <button type="button" id="refresh-events-btn" class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.82rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Events List -->
+      <div id="security-events-container" class="events-list">
+        <div class="sec-loading-state">
+          <div class="sec-spinner"></div>
+          <span>Loading security audit trail...</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CONFIRMATION MODAL: LOG OUT ALL DEVICES -->
+  <div id="logout-all-modal" class="sec-modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="logout-all-modal-title">
+    <div class="sec-modal">
+      <div class="sec-modal-header">
+        <div class="sec-modal-icon-danger">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </div>
+        <div>
+          <h3 id="logout-all-modal-title" class="sec-modal-title">Log Out From All Devices?</h3>
+          <p class="sec-modal-sub">This will terminate every active session, including your current browser.</p>
+        </div>
+      </div>
+      <div class="sec-modal-body">
+        <p>You will be signed out of VaultX across all desktop, tablet, and mobile browsers. You will need to sign in again with your credentials.</p>
+      </div>
+      <div class="sec-modal-actions">
+        <button type="button" id="cancel-logout-all-btn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirm-logout-all-btn" class="btn btn-danger">Yes, Log Out All Devices</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL: REVOKE SINGLE SESSION -->
+  <div id="revoke-session-modal" class="sec-modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="revoke-modal-title">
+    <div class="sec-modal">
+      <div class="sec-modal-header">
+        <div class="sec-modal-icon-warn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </div>
+        <div>
+          <h3 id="revoke-modal-title" class="sec-modal-title">Revoke This Session?</h3>
+          <p class="sec-modal-sub" id="revoke-modal-device-sub">Target device will lose access immediately.</p>
+        </div>
+      </div>
+      <div class="sec-modal-body">
+        <p>Are you sure you want to invalidate access for this device session? The user on that browser will be required to sign in again.</p>
+      </div>
+      <div class="sec-modal-actions">
+        <button type="button" id="cancel-revoke-btn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirm-revoke-btn" class="btn btn-danger">Revoke Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page Footer -->
+  <footer class="app-footer">
+    <div class="container">
+      <p>Course: Programming in Java (25CSE0202) &bull; ATM Simulation System &bull; Powered by Core Java 21, JDBC & SQLite/MySQL</p>
+    </div>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <!-- Core JavaScript Modules -->
+  <script src="js/theme.js"></script>
+  <script src="js/currency.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/security.js"></script>
+</body>
+</html>

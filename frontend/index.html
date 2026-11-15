@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VaultX — Experience a smarter way to manage your finances through a secure, seamless, and intuitive banking simulation.">
+  <title>VaultX | Modern Banking Simulation System</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="images/vaultx-icon.png">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+
+  <!-- ========================================================
+       1. STICKY NAVIGATION BAR
+  ======================================================== -->
+  <header class="landing-header">
+    <div class="landing-nav-container">
+      <!-- Brand Logo & Name -->
+      <a href="index.html" class="landing-brand" aria-label="VaultX Home">
+        <div class="landing-brand-logo">
+          <img src="images/vaultx-icon.png" alt="VaultX Logo">
+        </div>
+        <span class="landing-brand-text">Vault<span class="brand-accent">X</span></span>
+      </a>
+
+      <!-- Center Navigation Links -->
+      <nav aria-label="Primary Navigation">
+        <ul class="landing-nav-center">
+          <li><a href="#hero" class="landing-nav-link active">Home</a></li>
+          <li><a href="#features" class="landing-nav-link">Features</a></li>
+          <li><a href="#how-it-works" class="landing-nav-link">How It Works</a></li>
+          <li><a href="#about" class="landing-nav-link">About VaultX</a></li>
+        </ul>
+      </nav>
+
+      <!-- Right Action Controls -->
+      <div class="landing-nav-right">
+        <!-- Theme Toggle Button -->
+        <button type="button" class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+
+        <!-- Navigation Action Buttons -->
+        <a href="login.html" class="landing-nav-btn landing-nav-btn-signin">Sign In</a>
+        <a href="signup.html" class="landing-nav-btn landing-nav-btn-signup">Create Account</a>
+
+        <!-- Mobile Hamburger Toggle -->
+        <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle Navigation Menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-nav-drawer" id="mobileNavDrawer">
+      <a href="#hero" class="landing-nav-link">Home</a>
+      <a href="#features" class="landing-nav-link">Features</a>
+      <a href="#how-it-works" class="landing-nav-link">How It Works</a>
+      <a href="#about" class="landing-nav-link">About VaultX</a>
+      <div class="mobile-nav-drawer-actions">
+        <a href="login.html" class="landing-nav-btn landing-nav-btn-signin">Sign In to VaultX</a>
+        <a href="signup.html" class="landing-nav-btn landing-nav-btn-signup">Create Your Account</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================
+       2. HERO SECTION
+  ======================================================== -->
+  <main>
+    <section class="hero-section" id="hero">
+      <div class="hero-grid">
+        <!-- Hero Left Column: Narrative & CTA -->
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <span class="hero-eyebrow-dot"></span>
+            WELCOME TO VAULTX
+          </div>
+
+          <h1 class="hero-title">
+            Your Money.<br>
+            <span class="copper-text">Your Control.</span><br>
+            Your Vault.
+          </h1>
+
+          <p class="hero-description">
+            Experience a smarter way to manage your finances through a secure, seamless, and intuitive banking simulation.
+          </p>
+
+          <div class="hero-actions">
+            <a href="signup.html" class="hero-btn-primary">
+              <span>Get Started</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+            <a href="#features" class="hero-btn-secondary">
+              <span>Explore Features</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </a>
+          </div>
+
+          <div class="hero-trust-tagline">
+            <span class="trust-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              Secure
+            </span>
+            <span class="trust-sep">&bull;</span>
+            <span class="trust-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+              Simple
+            </span>
+            <span class="trust-sep">&bull;</span>
+            <span class="trust-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Seamless
+            </span>
+          </div>
+        </div>
+
+        <!-- Hero Right Column: Premium Fintech Card & Layered Badges -->
+        <div class="hero-visual">
+          <div class="hero-visual-wrapper">
+            <!-- Ambient Copper Glow -->
+            <div class="hero-visual-glow" aria-hidden="true"></div>
+
+            <!-- Top Floating Metric Badge -->
+            <div class="floating-stat-badge floating-badge-top">
+              <div class="badge-icon-box green">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </div>
+              <div>
+                <div>Account Security Center</div>
+                <div class="badge-label-sub">Active Session Protected</div>
+              </div>
+            </div>
+
+            <!-- Metallic Banking Card Illustration -->
+            <div class="premium-bank-card" aria-label="VaultX Platinum Debit Card Illustration">
+              <!-- Watermark pattern -->
+              <svg class="card-watermark-pattern" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="50" cy="50" r="45"></circle>
+                <circle cx="50" cy="50" r="30"></circle>
+                <circle cx="50" cy="50" r="15"></circle>
+              </svg>
+
+              <!-- Top Row: Brand & EMV Chip / Contactless -->
+              <div class="card-top-row">
+                <div class="card-brand-mark">
+                  <img src="images/vaultx-icon.png" alt="VaultX" class="card-brand-logo-img">
+                  <span class="card-brand-title">Vault<span>X</span></span>
+                </div>
+                <div class="card-chip-contactless">
+                  <div class="emv-chip" title="EMV Smart Chip"></div>
+                  <svg class="contactless-waves" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Contactless Payment">
+                    <path d="M8.5 16.5a5 5 0 0 1 0-7"></path>
+                    <path d="M11.5 19.5a9 9 0 0 1 0-13"></path>
+                    <path d="M14.5 22.5a13 13 0 0 1 0-19"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Card Number (Masked, realistic banking kerning) -->
+              <div class="card-number-row">
+                <span class="card-label">Card Number</span>
+                <div class="card-number-digits">&bull;&bull;&bull;&bull;&nbsp;&nbsp;&bull;&bull;&bull;&bull;&nbsp;&nbsp;&bull;&bull;&bull;&bull;&nbsp;&nbsp;5782</div>
+              </div>
+
+              <!-- Bottom Row: Cardholder, Expiry, Tier -->
+              <div class="card-bottom-row">
+                <div class="card-holder-info">
+                  <span class="card-label">Cardholder</span>
+                  <span class="card-val">VAULTX MEMBER</span>
+                </div>
+                <div class="card-holder-info">
+                  <span class="card-label">Expires</span>
+                  <span class="card-val">12 / 30</span>
+                </div>
+                <div class="card-tier-badge">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                  Platinum
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Floating Metric Badge -->
+            <div class="floating-stat-badge floating-badge-bottom">
+              <div class="badge-icon-box copper">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </div>
+              <div>
+                <div>Instant Money Transfers</div>
+                <div class="badge-label-sub">Peer-to-Peer &bull; Zero Delay</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         3. FEATURES SECTION
+    ======================================================== -->
+    <section class="features-section" id="features">
+      <div class="section-header">
+        <span class="section-eyebrow">CAPABILITIES</span>
+        <h2 class="section-title">Everything You Need, All in One Vault.</h2>
+        <p class="section-subtitle">
+          Designed from the ground up for security, speed, and complete financial clarity across every transaction.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <!-- 1. Secure Account Access -->
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </div>
+          <h3 class="feature-title">Secure Account Access</h3>
+          <p class="feature-description">
+            Cryptographic authentication with salted BCrypt password security, session controls, and automated lockout protection.
+          </p>
+        </div>
+
+        <!-- 2. Balance Enquiry -->
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M3 10h18"></path><path d="M5 6l7-3 7 3"></path><path d="M4 10v11"></path><path d="M20 10v11"></path><path d="M8 14v4"></path><path d="M12 14v4"></path><path d="M16 14v4"></path></svg>
+          </div>
+          <h3 class="feature-title">Balance Enquiry</h3>
+          <p class="feature-description">
+            Instant real-time balance checks and ledger updates with high-precision accounting across all simulated funds.
+          </p>
+        </div>
+
+        <!-- 3. Deposit and Withdrawal -->
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+          </div>
+          <h3 class="feature-title">Deposit and Withdrawal</h3>
+          <p class="feature-description">
+            Simulated ATM cash dispensing and direct cash deposits with atomic database transactions and real-time ledger reflection.
+          </p>
+        </div>
+
+        <!-- 4. Money Transfers -->
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+          </div>
+          <h3 class="feature-title">Money Transfers</h3>
+          <p class="feature-description">
+            Transfer simulated funds between registered accounts seamlessly with recipient verification and confirmation receipts.
+          </p>
+        </div>
+
+        <!-- 5. Transaction History -->
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+          </div>
+          <h3 class="feature-title">Transaction History</h3>
+          <p class="feature-description">
+            Complete interactive financial audit trail with smart category filters, instant keyword search, and CSV export.
+          </p>
+        </div>
+
+        <!-- 6. Transaction Analytics -->
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          </div>
+          <h3 class="feature-title">Transaction Analytics</h3>
+          <p class="feature-description">
+            Visual financial summaries, cash-flow breakdowns, income-versus-expense charts, and spending distribution insights.
+          </p>
+        </div>
+
+        <!-- 7. Digital ATM Receipts -->
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          </div>
+          <h3 class="feature-title">Digital ATM Receipts</h3>
+          <p class="feature-description">
+            Instant digital receipts generated after every transaction featuring unique reference IDs, print support, and PDF saving.
+          </p>
+        </div>
+
+        <!-- 8. Account Security Center -->
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <h3 class="feature-title">Account Security Center</h3>
+          <p class="feature-description">
+            Comprehensive security command center to inspect active sessions, view login audit logs, and trigger remote logout.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         4. HOW VAULTX WORKS (TIMELINE)
+    ======================================================== -->
+    <section class="how-it-works-section" id="how-it-works">
+      <div class="section-header">
+        <span class="section-eyebrow">WORKFLOW</span>
+        <h2 class="section-title">Banking Made Simple.</h2>
+        <p class="section-subtitle">
+          Get started with your simulated financial account in three straightforward steps.
+        </p>
+      </div>
+
+      <div class="steps-container">
+        <!-- Step 1 -->
+        <div class="step-card">
+          <div class="step-number-tag">STEP 01</div>
+          <h3 class="step-title">Create Your Account</h3>
+          <p class="step-description">
+            Register in seconds using your name and email address. An active simulated bank account and default ATM PIN are generated instantly.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+          <div class="step-number-tag">STEP 02</div>
+          <h3 class="step-title">Access Your Personal Dashboard</h3>
+          <p class="step-description">
+            Sign in securely to unlock your real-time balance card, personalized financial tools, transaction history, and detailed analytics.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+          <div class="step-number-tag">STEP 03</div>
+          <h3 class="step-title">Manage Your Simulated Finances</h3>
+          <p class="step-description">
+            Deposit, withdraw, transfer funds between accounts, analyze monthly spending patterns, and generate digital ATM receipts.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         5. ABOUT VAULTX SECTION
+    ======================================================== -->
+    <section class="about-section" id="about">
+      <div class="about-container">
+        <div class="section-header" style="margin-bottom: 24px;">
+          <span class="section-eyebrow">ABOUT THE PLATFORM</span>
+          <h2 class="section-title">Built to Make Banking Simple.</h2>
+        </div>
+
+        <div class="about-content">
+          <p class="about-paragraph">
+            VaultX is an educational banking simulation designed to provide a realistic, secure, and user-friendly digital banking experience. Explore essential banking operations, manage your account, and understand your financial activity in one place.
+          </p>
+        </div>
+
+        <!-- Simulation Disclaimer Notice -->
+        <div class="simulation-disclaimer-box">
+          <div class="disclaimer-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          </div>
+          <div class="disclaimer-text">
+            <strong>Educational Simulation Notice:</strong> VaultX is an educational simulation system designed for academic study. It does not process real currency, connect to live payment rails, or operate as a licensed financial institution. All funds, accounts, and transactions are strictly simulated.
+          </div>
+        </div>
+
+        <!-- Optional Collapsible Technical Architecture Specs for Evaluators -->
+        <details class="academic-spec-details">
+          <summary>
+            <span>Technical Architecture & Academic Evaluation Specs</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="academic-spec-content">
+            <p>VaultX is engineered as a pure full-stack Java application without external application frameworks, demonstrating production-grade software engineering patterns:</p>
+            <div class="academic-spec-grid">
+              <div class="spec-item-box">
+                <div class="spec-item-title">Backend Architecture</div>
+                <div class="spec-item-desc">Core Java 21 Built-in HttpServer with custom modular HttpHandler controllers and RESTful JSON endpoints.</div>
+              </div>
+              <div class="spec-item-box">
+                <div class="spec-item-title">Database & Persistence</div>
+                <div class="spec-item-desc">JDBC connectivity with PreparedStatement queries, connection pooling, and atomic transaction commits/rollbacks.</div>
+              </div>
+              <div class="spec-item-box">
+                <div class="spec-item-title">Security & Cryptography</div>
+                <div class="spec-item-desc">Salted BCrypt password hashing, SHA-256 session tokens, brute-force rate-limiting, and timing-safe comparisons.</div>
+              </div>
+              <div class="spec-item-box">
+                <div class="spec-item-title">Frontend Engineering</div>
+                <div class="spec-item-desc">Semantic HTML5, CSS3 Custom Properties (Slate & Copper / Ivory & Copper), and pure Vanilla ES6 JavaScript.</div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         6. FINAL CALL-TO-ACTION (CTA)
+    ======================================================== -->
+    <section class="cta-section">
+      <div class="cta-container">
+        <h2 class="cta-title">Ready to Experience VaultX?</h2>
+        <p class="cta-subtitle">Your smarter banking journey starts here.</p>
+        <div class="cta-buttons">
+          <a href="signup.html" class="btn btn-primary btn-lg">Create Your Account</a>
+          <a href="login.html" class="btn btn-secondary btn-lg">Sign In</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================
+       7. FOOTER
+  ======================================================== -->
+  <footer class="landing-footer">
+    <div class="footer-container">
+      <div class="footer-top-row">
+        <div class="footer-brand-col">
+          <a href="index.html" class="footer-brand">
+            <div class="landing-brand-logo" style="width: 32px; height: 32px;">
+              <img src="images/vaultx-icon.png" alt="VaultX Logo">
+            </div>
+            <span>Vault<span class="brand-accent">X</span></span>
+          </a>
+          <p class="footer-desc">
+            A modern, secure educational ATM and digital banking simulation platform engineered for intuitive financial management.
+          </p>
+        </div>
+
+        <div class="footer-links-col">
+          <div class="footer-links-group">
+            <span class="footer-links-title">Navigation</span>
+            <a href="#hero" class="footer-link">Home</a>
+            <a href="#features" class="footer-link">Features</a>
+            <a href="#how-it-works" class="footer-link">How It Works</a>
+            <a href="#about" class="footer-link">About VaultX</a>
+          </div>
+
+          <div class="footer-links-group">
+            <span class="footer-links-title">Access</span>
+            <a href="login.html" class="footer-link">Sign In</a>
+            <a href="signup.html" class="footer-link">Create Account</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom-row">
+        <div>&copy; 2026 VaultX. All rights reserved.</div>
+        <div class="footer-subtext-badge">
+          VaultX &mdash; Educational ATM &amp; Banking Simulation
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/theme.js"></script>
+  <script src="js/landing.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/api.js"></script>
+</body>
+</html>

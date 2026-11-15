@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VaultX | Transaction Analytics</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="images/vaultx-icon.png">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/analytics.css">
+  <link rel="stylesheet" href="css/currency.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="app-header">
+    <div class="container header-content">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-icon">
+          <img src="images/vaultx-icon.png" alt="VaultX Logo" class="brand-icon-img">
+        </div>
+        <span class="brand-name">Vault<span class="brand-accent">X</span></span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+          <li><a href="balance.html" class="nav-link">Balance</a></li>
+          <li><a href="deposit.html" class="nav-link">Deposit</a></li>
+          <li><a href="withdraw.html" class="nav-link">Withdraw</a></li>
+          <li><a href="transfer.html" class="nav-link">Transfer</a></li>
+          <li><a href="transactions.html" class="nav-link">History</a></li>
+          <li><a href="analytics.html" class="nav-link active">Analytics</a></li>
+          <li><a href="profile.html" class="nav-link">My Account</a></li>
+          <li id="currency-selector-container"></li>
+          <li>
+            <button type="button" class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+          </li>
+          <li>
+            <button id="logout-btn" class="btn btn-danger" style="padding: 8px 16px; font-size: 0.88rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+              <span>Logout</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Analytics Layout -->
+  <main class="container analytics-layout">
+
+    <!-- Hero Title Banner -->
+    <section class="analytics-hero">
+      <div class="analytics-hero-left">
+        <h1>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          Transaction Analytics
+        </h1>
+        <p>Understand your account activity with clear financial insights.</p>
+      </div>
+      <div class="analytics-hero-actions">
+        <button id="export-csv-btn" class="btn btn-secondary" style="font-size: 0.86rem; padding: 8px 16px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Export Report</span>
+        </button>
+        <button id="print-report-btn" class="btn btn-secondary" style="font-size: 0.86rem; padding: 8px 16px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Filter Card: Presets + Custom Date Range -->
+    <section class="filter-card">
+      <div class="filter-row">
+        <div class="preset-group" id="preset-buttons">
+          <button type="button" class="preset-btn" data-range="7d">Last 7 Days</button>
+          <button type="button" class="preset-btn active" data-range="30d">Last 30 Days</button>
+          <button type="button" class="preset-btn" data-range="90d">Last 90 Days</button>
+          <button type="button" class="preset-btn" data-range="6m">Last 6 Months</button>
+          <button type="button" class="preset-btn" data-range="12m">Last 12 Months</button>
+          <button type="button" class="preset-btn" data-range="custom">Custom</button>
+        </div>
+
+        <form id="custom-range-form" class="custom-range-group" style="display: none;">
+          <label style="font-size: 0.82rem; color: var(--text-secondary);">From:</label>
+          <input type="date" id="custom-start-date" class="custom-date-input" required>
+          <label style="font-size: 0.82rem; color: var(--text-secondary);">To:</label>
+          <input type="date" id="custom-end-date" class="custom-date-input" required>
+          <button type="submit" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.82rem;">Apply</button>
+        </form>
+      </div>
+
+      <div class="filter-status-row">
+        <div>
+          <span>Selected Period: </span>
+          <span id="active-period-badge" class="active-period-badge">Last 30 Days</span>
+        </div>
+        <div id="filter-date-span" style="color: var(--text-secondary);">Calculating date range...</div>
+      </div>
+    </section>
+
+    <!-- 6 Summary Statistics Cards -->
+    <section class="summary-cards-grid">
+      <!-- Card 1: Total Deposits -->
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-card-label">Total Deposits</span>
+          <div class="stat-icon deposit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="12 19 12 5 19 12"></polyline><polyline points="5 12 12 5 19 12"></polyline></svg>
+          </div>
+        </div>
+        <div id="total-deposits-val" class="stat-card-val">₹0.00</div>
+        <div id="total-deposits-sub" class="stat-card-sub">0 deposits completed</div>
+      </div>
+
+      <!-- Card 2: Total Withdrawals -->
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-card-label">Total Withdrawals</span>
+          <div class="stat-icon withdraw">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="12 5 12 19 5 12"></polyline><polyline points="19 12 12 19 5 12"></polyline></svg>
+          </div>
+        </div>
+        <div id="total-withdrawals-val" class="stat-card-val">₹0.00</div>
+        <div id="total-withdrawals-sub" class="stat-card-sub">0 withdrawals completed</div>
+      </div>
+
+      <!-- Card 3: Transfers Sent -->
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-card-label">Transfers Sent</span>
+          <div class="stat-icon transfer-sent">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </div>
+        </div>
+        <div id="transfers-sent-val" class="stat-card-val">₹0.00</div>
+        <div id="transfers-sent-sub" class="stat-card-sub">0 transfers sent</div>
+      </div>
+
+      <!-- Card 4: Transfers Received -->
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-card-label">Transfers Received</span>
+          <div class="stat-icon transfer-rec">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+        </div>
+        <div id="transfers-received-val" class="stat-card-val">₹0.00</div>
+        <div id="transfers-received-sub" class="stat-card-sub">0 transfers received</div>
+      </div>
+
+      <!-- Card 5: Total Transactions -->
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <span class="stat-card-label">Total Transactions</span>
+          <div class="stat-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          </div>
+        </div>
+        <div id="total-transactions-val" class="stat-card-val">0</div>
+        <div id="total-transactions-sub" class="stat-card-sub">Completed in period</div>
+      </div>
+
+      <!-- Card 6: Current Account Balance -->
+      <div class="stat-card" style="border-color: var(--accent);">
+        <div class="stat-card-top">
+          <span class="stat-card-label" style="color: var(--accent);">Current Balance</span>
+          <div class="stat-icon balance">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+          </div>
+        </div>
+        <div id="current-balance-val" class="stat-card-val" style="color: var(--accent);">₹0.00</div>
+        <div id="current-balance-sub" class="stat-card-sub">Actual real-time balance</div>
+      </div>
+    </section>
+
+    <!-- Charts Grid: Row 1 (Chart 1 & Chart 2) -->
+    <div class="charts-grid">
+      <!-- Chart 1: Deposits vs Withdrawals (Side-by-side Bar Chart) -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              Deposits vs Withdrawals
+            </div>
+            <div class="chart-subtitle">Monthly cash inflows and cash outflows comparison</div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="chart-deposits-withdrawals"></canvas>
+          <div id="empty-bar-chart" class="chart-empty-state">
+            <svg class="chart-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <p>No deposit or withdrawal activity found for this period.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 2: Monthly Account Activity (Line Chart) -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              Monthly Account Activity
+            </div>
+            <div class="chart-subtitle">Total volume of completed banking transactions per month</div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="chart-monthly-activity"></canvas>
+          <div id="empty-activity-chart" class="chart-empty-state">
+            <svg class="chart-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <p>No transaction records found for this period.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Grid: Row 2 (Chart 3 & Chart 4) -->
+    <div class="charts-grid">
+      <!-- Chart 3: Transaction Breakdown (Doughnut Chart) -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+              Transaction Breakdown
+            </div>
+            <div class="chart-subtitle">Distribution across deposits, withdrawals, and peer transfers</div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="chart-distribution"></canvas>
+          <div id="empty-distribution-chart" class="chart-empty-state">
+            <svg class="chart-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <p>No completed transactions to display in breakdown.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 4: Account Balance Trend (Area/Line Chart) -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+              Account Balance Trend
+            </div>
+            <div class="chart-subtitle">Chronological ledger balance progression over time</div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="chart-balance-trend"></canvas>
+          <div id="empty-trend-chart" class="chart-empty-state">
+            <svg class="chart-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <p>Historical balance information is unavailable for this period.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 5: Transaction Frequency (Full Width) -->
+    <div class="chart-card" style="margin-bottom: 24px;">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            Transaction Frequency
+          </div>
+          <div class="chart-subtitle">Completed transaction velocity and transaction volume over time</div>
+        </div>
+      </div>
+      <div class="chart-container tall">
+        <canvas id="chart-frequency"></canvas>
+        <div id="empty-frequency-chart" class="chart-empty-state">
+          <svg class="chart-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <p>No activity logged within the selected interval.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <section class="activity-card">
+      <div class="activity-header">
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+          Recent Activity in Selected Period
+        </h2>
+        <a href="transactions.html" class="btn btn-secondary" style="font-size: 0.84rem; padding: 6px 14px;">
+          <span>View Full History &rarr;</span>
+        </a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="analytics-table">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Transaction Type</th>
+              <th>Reference Number</th>
+              <th>Amount</th>
+              <th>Balance After</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recent-activity-tbody">
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 24px;">
+                Loading transactions...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Loading Overlay -->
+  <div id="analytics-loader" class="analytics-loading-overlay">
+    <div class="analytics-spinner-box">
+      <div class="spinner"></div>
+      <span>Refreshing Analytics...</span>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/chart.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/currency.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/analytics.js"></script>
+</body>
+</html>
+
