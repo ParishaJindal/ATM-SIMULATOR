@@ -24,6 +24,7 @@ public class UserSession implements Serializable {
     private LocalDateTime lastActivityAt;
     private LocalDateTime expiresAt;
     private boolean isRevoked;
+    private int pinFailedAttempts;
     private boolean isCurrentSession; // Contextual flag populated at query time
 
     public UserSession() {
@@ -135,6 +136,14 @@ public class UserSession implements Serializable {
 
     public void setCurrentSession(boolean currentSession) {
         isCurrentSession = currentSession;
+    }
+
+    public int getPinFailedAttempts() {
+        return pinFailedAttempts;
+    }
+
+    public void setPinFailedAttempts(int pinFailedAttempts) {
+        this.pinFailedAttempts = pinFailedAttempts;
     }
 
     @Override

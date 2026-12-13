@@ -23,8 +23,8 @@ public class UserSessionRepository {
 
     public UserSession save(UserSession session) throws SQLException {
         String sql = """
-            INSERT INTO user_sessions (session_id, public_id, user_id, account_id, device_info, ip_address, created_at, last_activity_at, expires_at, is_revoked)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO user_sessions (session_id, public_id, user_id, account_id, device_info, ip_address, created_at, last_activity_at, expires_at, is_revoked, pin_failed_attempts)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """;
 
         try (Connection conn = DatabaseConnection.getConnection();
@@ -44,6 +44,7 @@ public class UserSessionRepository {
             ps.setString(8, (session.getLastActivityAt() != null ? session.getLastActivityAt() : LocalDateTime.now()).format(FORMATTER));
             ps.setString(9, (session.getExpiresAt() != null ? session.getExpiresAt() : LocalDateTime.now().plusHours(24)).format(FORMATTER));
             ps.setInt(10, session.isRevoked() ? 1 : 0);
+            ps.setInt(11, session.getPinFailedAttempts());
 
             ps.executeUpdate();
         }
@@ -126,6 +127,16 @@ public class UserSessionRepository {
         }
     }
 
+    public void updatePinFailedAttempts(String sessionId, int attempts) throws SQLException {
+        String sql = "UPDATE user_sessions SET pin_failed_attempts = ? WHERE session_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, Math.max(0, attempts));
+            ps.setString(2, sessionId);
+            ps.executeUpdate();
+        }
+    }
+
     public void updateDeviceInfoAndIp(String sessionId, String deviceInfo, String ipAddress) throws SQLException {
         String sql = "UPDATE user_sessions SET device_info = ?, ip_address = ? WHERE session_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -188,6 +199,11 @@ public class UserSessionRepository {
         s.setLastActivityAt(parseTimestamp(rs, "last_activity_at"));
         s.setExpiresAt(parseTimestamp(rs, "expires_at"));
         s.setRevoked(rs.getInt("is_revoked") == 1);
+        try {
+            s.setPinFailedAttempts(rs.getInt("pin_failed_attempts"));
+        } catch (SQLException ignored) {
+            s.setPinFailedAttempts(0);
+        }
         return s;
     }
 

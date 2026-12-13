@@ -49,6 +49,7 @@ public class SessionManager {
         private volatile String ipAddress;
         private final Instant createdAt;
         private volatile Instant lastAccessedAt;
+        private volatile int pinFailedAttempts;
 
         public Session(String sessionId, String publicId, Long userId, String email, Long accountId,
                        String accountNumber, String holderName, String deviceInfo, String ipAddress) {
@@ -132,6 +133,14 @@ public class SessionManager {
         public boolean isExpired() {
             return Instant.now().isAfter(lastAccessedAt.plusSeconds(SESSION_EXPIRY_SECONDS));
         }
+
+        public int getPinFailedAttempts() {
+            return pinFailedAttempts;
+        }
+
+        public void setPinFailedAttempts(int pinFailedAttempts) {
+            this.pinFailedAttempts = Math.max(0, pinFailedAttempts);
+        }
     }
 
     // Thread-safe session store demonstrating HashMap / ConcurrentHashMap
@@ -207,6 +216,7 @@ public class SessionManager {
                 us.setLastActivityAt(LocalDateTime.now());
                 us.setExpiresAt(LocalDateTime.now().plusSeconds(SESSION_EXPIRY_SECONDS));
                 us.setRevoked(false);
+                us.setPinFailedAttempts(0);
                 userSessionRepository.save(us);
             } catch (Exception e) {
                 LOGGER.log(Level.WARNING, "Failed to persist session to database", e);
@@ -248,6 +258,7 @@ public class SessionManager {
                         dbSession.getExpiresAt().isAfter(LocalDateTime.now())) {
                     Session hydrated = new Session(token, dbSession.getPublicId(), dbSession.getUserId(),
                             null, dbSession.getAccountId(), null, "User", dbSession.getDeviceInfo(), dbSession.getIpAddress());
+                    hydrated.setPinFailedAttempts(dbSession.getPinFailedAttempts());
                     sessions.put(token, hydrated);
                     hydrated.touch();
                     userSessionRepository.updateLastActivity(hashToken(token), LocalDateTime.now());
@@ -257,6 +268,22 @@ public class SessionManager {
         } catch (Exception ignored) {}
 
         return Optional.empty();
+    }
+
+    /**
+     * Updates the failed ATM PIN attempts counter on both the in-memory session and DB record.
+     */
+    public static void updatePinFailedAttempts(Session session, int attempts) {
+        if (session == null) return;
+        int sanitized = Math.max(0, attempts);
+        session.setPinFailedAttempts(sanitized);
+        if (session.getSessionId() != null) {
+            try {
+                userSessionRepository.updatePinFailedAttempts(hashToken(session.getSessionId()), sanitized);
+            } catch (Exception e) {
+                LOGGER.log(Level.WARNING, "Failed to persist pin_failed_attempts in DB", e);
+            }
+        }
     }
 
     /**

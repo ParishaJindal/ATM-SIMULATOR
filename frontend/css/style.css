@@ -427,3 +427,167 @@ a:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(193, 139, 99, 0.25);
 }
+
+/* Shared Transaction PIN Verification Modal */
+.pin-modal-box {
+  max-width: 440px;
+  width: 92%;
+  padding: 28px;
+}
+
+.pin-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pin-modal-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--active-bg);
+  color: var(--accent);
+  border: 1px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pin-modal-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pin-modal-subtitle {
+  margin: 2px 0 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.pin-modal-summary {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.92rem;
+}
+
+.pin-modal-summary-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.pin-modal-summary-value {
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pin-modal-field {
+  margin-bottom: 12px;
+}
+
+.pin-modal-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pin-modal-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pin-modal-input {
+  width: 100%;
+  padding: 12px 44px 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pin-modal-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(193, 139, 99, 0.18);
+}
+
+.pin-modal-eye {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pin-modal-eye:hover {
+  color: var(--accent);
+}
+
+.pin-modal-attempts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+.pin-modal-attempts strong {
+  color: var(--accent);
+}
+
+.pin-modal-alert {
+  display: none;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+.pin-modal-alert.visible {
+  display: block;
+}
+
+.pin-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 480px) {
+  .pin-modal-box {
+    padding: 20px;
+  }
+  .pin-modal-actions {
+    grid-template-columns: 1fr;
+  }
+}

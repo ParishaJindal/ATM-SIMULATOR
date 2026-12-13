@@ -62,7 +62,26 @@ const API = {
                                  path.endsWith("/");
 
         if (response.status === 401 && !isPublicAuthPage) {
-          window.location.href = "login.html?expired=true";
+          if (result && result.loggedOut === true) {
+            if (window.Auth && typeof window.Auth.clearSensitiveState === "function") {
+              window.Auth.clearSensitiveState();
+            } else {
+              sessionStorage.removeItem("ATM_SESSION_TOKEN");
+              sessionStorage.removeItem("PENDING_VERIFY_EMAIL");
+            }
+            sessionStorage.setItem(
+              "AUTH_LOGOUT_REASON",
+              result.error || "Maximum incorrect PIN attempts reached. For your security, you have been logged out."
+            );
+          } else if (!(result && result.pinError === true)) {
+            if (window.Auth && typeof window.Auth.clearSensitiveState === "function") {
+              window.Auth.clearSensitiveState();
+            } else {
+              sessionStorage.removeItem("ATM_SESSION_TOKEN");
+              sessionStorage.removeItem("PENDING_VERIFY_EMAIL");
+            }
+            window.location.href = "login.html?expired=true";
+          }
         }
         const error = new Error(result.error || `HTTP Error ${response.status}`);
         error.status = response.status;
@@ -285,6 +304,9 @@ const API = {
     async getFailedAttempts() {
       return API.request("/security/failed-attempts", { method: "GET" });
     },
+    async getPinAttempts() {
+      return API.request("/security/pin-attempts", { method: "GET" });
+    },
     async getSessions() {
       return API.request("/security/sessions", { method: "GET" });
     },
@@ -318,17 +340,17 @@ const API = {
       });
     },
 
-    async deposit(amount) {
+    async deposit(amount, pin, idempotencyKey) {
       return API.request("/account/deposit", {
         method: "POST",
-        body: { amount }
+        body: { amount, pin, idempotencyKey }
       });
     },
 
-    async withdraw(amount) {
+    async withdraw(amount, pin, idempotencyKey) {
       return API.request("/account/withdraw", {
         method: "POST",
-        body: { amount }
+        body: { amount, pin, idempotencyKey }
       });
     }
   },
@@ -446,6 +468,21 @@ window.Auth = window.Auth || {
   getCurrentUser() {
     const token = sessionStorage.getItem("ATM_SESSION_TOKEN");
     return token ? { token } : null;
+  },
+  clearSensitiveState() {
+    sessionStorage.removeItem("ATM_SESSION_TOKEN");
+    sessionStorage.removeItem("PENDING_VERIFY_EMAIL");
+    sessionStorage.removeItem("REGISTERED_EMAIL");
+  },
+  handlePinLockoutRedirect(message, delayMs = 1800) {
+    this.clearSensitiveState();
+    sessionStorage.setItem(
+      "AUTH_LOGOUT_REASON",
+      message || "Maximum incorrect PIN attempts reached. For your security, you have been logged out."
+    );
+    setTimeout(() => {
+      window.location.href = "login.html?reason=pin_lockout";
+    }, delayMs);
   }
 };
 

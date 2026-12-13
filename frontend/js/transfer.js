@@ -44,6 +44,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const keypadContainer = document.getElementById("transfer-keypad");
   const backToStep1Btn = document.getElementById("btn-back-to-step1");
   const confirmBtn = document.getElementById("btn-confirm-transfer");
+  const pinAttemptsHintEl = document.getElementById("transfer-pin-attempts-hint");
+  const pinRemainingCountEl = document.getElementById("transfer-pin-remaining-count");
+  const transferPinAlertEl = document.getElementById("transfer-pin-alert");
 
   // Mobile OTP Elements
   const transferOtpGroup = document.getElementById("transfer-otp-group");
@@ -146,9 +149,56 @@ document.addEventListener("DOMContentLoaded", async () => {
         senderBalanceDisplay.textContent = Validation.formatCurrency(currentBalance);
       }
     }
+
+    // Load authoritative ATM PIN attempt status so refresh preserves remaining attempts
+    await syncPinAttemptStatus();
   } catch (err) {
     console.error("Initialization error:", err);
     Validation.showToast(err.message || "Failed to load account information.", "error");
+  }
+
+  async function syncPinAttemptStatus() {
+    try {
+      const statusRes = await API.security.getPinAttempts();
+      if (statusRes && statusRes.data) {
+        const failed = Number(statusRes.data.failedAttempts || 0);
+        const remaining = Number(statusRes.data.remainingAttempts ?? 3);
+        const max = Number(statusRes.data.maxAttempts || 3);
+        updateTransferPinAttemptUI(failed, remaining, max);
+      }
+    } catch (e) {
+      // Ignore if already redirected on 401
+    }
+  }
+
+  function updateTransferPinAttemptUI(failedAttempts, remainingAttempts, maxAttempts = 3, alertMsg = null) {
+    if (pinRemainingCountEl) {
+      const label = remainingAttempts === 1 ? "1 attempt remaining" : `${remainingAttempts} of ${maxAttempts} attempts remaining`;
+      pinRemainingCountEl.textContent = label;
+      if (failedAttempts === 0) {
+        pinRemainingCountEl.style.color = "var(--text-primary)";
+      } else if (remainingAttempts === 1) {
+        pinRemainingCountEl.style.color = "var(--danger)";
+      } else {
+        pinRemainingCountEl.style.color = "var(--accent)";
+      }
+    }
+    if (pinAttemptsHintEl) {
+      pinAttemptsHintEl.style.color = failedAttempts > 0 ? (remainingAttempts <= 1 ? "var(--danger)" : "var(--accent)") : "var(--text-secondary)";
+    }
+    if (transferPinAlertEl) {
+      if (alertMsg) {
+        transferPinAlertEl.textContent = alertMsg;
+        transferPinAlertEl.style.display = "block";
+      } else if (failedAttempts > 0 && remainingAttempts > 0) {
+        const remText = remainingAttempts === 1 ? "1 attempt remaining" : `${remainingAttempts} attempts remaining`;
+        transferPinAlertEl.textContent = `Warning: Previous ATM PIN verification failed. ${remText} before automatic logout.`;
+        transferPinAlertEl.style.display = "block";
+      } else {
+        transferPinAlertEl.style.display = "none";
+        transferPinAlertEl.textContent = "";
+      }
+    }
   }
 
   // 2. Recipient Account Real-time Validation (Debounced)
@@ -323,6 +373,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       // Transition to Step 2
       setStep(2);
+      await syncPinAttemptStatus();
       if (pinInput) {
         pinInput.value = "";
         pinInput.focus();
@@ -447,9 +498,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // 8. Step 2 -> Step 3: PIN Authorization & Execution
+  let isTransferSubmitting = false;
   if (authForm) {
     authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isTransferSubmitting) return;
 
       const pin = pinInput ? pinInput.value.trim() : "";
       if (!pin || pin.length !== 4 || !/^\d{4}$/.test(pin)) {
@@ -471,6 +524,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const amount = parseFloat(amountInput.value.trim());
       const note = noteInput ? noteInput.value.trim() : "";
 
+      isTransferSubmitting = true;
       // Disable button and show spinner
       if (confirmBtn) {
         confirmBtn.disabled = true;
@@ -537,15 +591,58 @@ document.addEventListener("DOMContentLoaded", async () => {
             senderBalanceDisplay.textContent = Validation.formatCurrency(currentBalance);
           }
 
+          // PIN succeeded -> counter reset on server & clear PIN field immediately
+          if (pinInput) pinInput.value = "";
+          updateTransferPinAttemptUI(0, 3, 3, null);
+
           // Transition to Step 3
           setStep(3);
           Validation.showToast("Transfer completed successfully!", "success");
+          isTransferSubmitting = false;
         } else {
           throw new Error("No receipt received from server.");
         }
 
       } catch (err) {
+        isTransferSubmitting = false;
         console.error("Transfer execution failure:", err);
+        const details = err.details || {};
+
+        if (details.loggedOut === true) {
+          const lockoutMsg = err.message || "Maximum incorrect PIN attempts reached. For your security, you have been logged out.";
+          updateTransferPinAttemptUI(3, 0, 3, lockoutMsg);
+          Validation.showToast(lockoutMsg, "error", 5000);
+
+          if (pinInput) {
+            pinInput.value = "";
+            pinInput.disabled = true;
+          }
+          if (backToStep1Btn) backToStep1Btn.disabled = true;
+          if (confirmBtn) {
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = `<span>Session Terminated</span>`;
+          }
+          if (keypadContainer) {
+            keypadContainer.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+          }
+
+          if (window.Auth && typeof window.Auth.handlePinLockoutRedirect === "function") {
+            window.Auth.handlePinLockoutRedirect(lockoutMsg, 1800);
+          } else {
+            sessionStorage.removeItem("ATM_SESSION_TOKEN");
+            sessionStorage.setItem("AUTH_LOGOUT_REASON", lockoutMsg);
+            setTimeout(() => { window.location.href = "login.html?reason=pin_lockout"; }, 1800);
+          }
+          return;
+        }
+
+        if (details.pinError === true) {
+          const failed = Number(details.failedAttempts || 0);
+          const remaining = Number(details.remainingAttempts ?? 0);
+          const max = Number(details.maxAttempts || 3);
+          updateTransferPinAttemptUI(failed, remaining, max, err.message);
+        }
+
         Validation.showToast(err.message || "Transfer failed. Please check your PIN and try again.", "error");
 
         if (confirmBtn) {

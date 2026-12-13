@@ -262,6 +262,12 @@ public class UserProfileService {
         pinChangeService.changePin(accountId, userId, currentPin, newPin, confirmPin);
     }
 
+    public void changePin(SessionManager.Session session, Long accountId, Long userId,
+                          String currentPin, String newPin, String confirmPin, String deviceInfo)
+            throws SQLException, AtmException {
+        pinChangeService.changePin(session, accountId, userId, currentPin, newPin, confirmPin, deviceInfo);
+    }
+
     /**
      * Checks for repetitive or sequential numbers in 4-digit PINs.
      */

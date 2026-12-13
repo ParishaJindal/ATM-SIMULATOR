@@ -66,7 +66,7 @@ public class TransferHandler extends BaseHandler {
             } else if ("POST".equalsIgnoreCase(method) && path.endsWith("/request-otp")) {
                 handleRequestTransferOtp(exchange, session.getUserId(), accountId);
             } else if ("POST".equalsIgnoreCase(method) && (path.equals("/api/transfers") || path.equals("/api/transfers/"))) {
-                handleExecuteTransfer(exchange, session.getUserId(), accountId);
+                handleExecuteTransfer(exchange, session, session.getUserId(), accountId);
             } else if ("GET".equalsIgnoreCase(method) && path.endsWith("/history")) {
                 handleTransferHistory(exchange, accountId);
             } else if ("GET".equalsIgnoreCase(method) && path.startsWith("/api/transfers/")) {
@@ -128,7 +128,7 @@ public class TransferHandler extends BaseHandler {
         }
     }
 
-    private void handleExecuteTransfer(HttpExchange exchange, Long senderUserId, Long senderAccountId) throws IOException {
+    private void handleExecuteTransfer(HttpExchange exchange, SessionManager.Session session, Long senderUserId, Long senderAccountId) throws IOException {
         String body = readRequestBody(exchange);
         Map<String, Object> req = JsonUtil.fromJson(body);
 
@@ -137,6 +137,9 @@ public class TransferHandler extends BaseHandler {
         String note = (String) req.get("note");
         String idempotencyKey = (String) req.get("idempotencyKey");
         String otp = (String) req.get("otp");
+
+        String ua = exchange.getRequestHeaders().getFirst("User-Agent");
+        String deviceInfo = com.atm.util.UserAgentUtil.parseClientLabel(ua);
 
         Object amountObj = req.get("amount");
         BigDecimal amount = BigDecimal.ZERO;
@@ -151,12 +154,22 @@ public class TransferHandler extends BaseHandler {
 
         try {
             TransferReceipt receipt = transferService.executeTransfer(
-                    senderAccountId, senderUserId, recipientAccountNumber, amount, pin, note, idempotencyKey, otp
+                    session, senderAccountId, senderUserId, recipientAccountNumber, amount, pin, note, idempotencyKey, otp, deviceInfo
             );
             sendJsonResponse(exchange, 200, JsonUtil.createSuccessResponse("Transfer executed successfully.", receipt));
 
+        } catch (UnauthorizedException e) {
+            String expireCookie = SessionManager.buildCookieHeader("", true);
+            sendJsonResponse(exchange, 401, JsonUtil.createErrorResponse(e.getMessage(), 401), expireCookie);
         } catch (InvalidPinException e) {
-            sendJsonResponse(exchange, 401, JsonUtil.createErrorResponse(e.getMessage(), 401));
+            Map<String, Object> err = JsonUtil.createErrorResponse(e.getMessage(), 401);
+            err.put("pinError", true);
+            err.put("failedAttempts", e.getFailedAttempts());
+            err.put("remainingAttempts", e.getRemainingAttempts());
+            err.put("maxAttempts", e.getMaxAttempts());
+            err.put("loggedOut", e.isLoggedOut());
+            String cookieHeader = e.isLoggedOut() ? SessionManager.buildCookieHeader("", true) : null;
+            sendJsonResponse(exchange, 401, err, cookieHeader);
         } catch (AccountLockedException e) {
             sendJsonResponse(exchange, 403, JsonUtil.createErrorResponse(e.getMessage(), 403));
         } catch (InsufficientBalanceException e) {

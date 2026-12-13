@@ -65,13 +65,15 @@ public class SecurityCenterHandler extends BaseHandler {
                 Map<String, String> params = parseQueryParams(uri.getQuery());
 
                 if (path.endsWith("/overview")) {
-                    handleGetOverview(exchange, userId, accountId);
+                    handleGetOverview(exchange, session, userId, accountId);
                 } else if (path.endsWith("/login-activity")) {
                     int limit = parseInteger(params.get("limit"), 20, 1, 100);
                     int offset = parseInteger(params.get("offset"), 0, 0, 10000);
                     handleGetLoginActivity(exchange, userId, limit, offset);
                 } else if (path.endsWith("/failed-attempts")) {
-                    handleGetFailedAttempts(exchange, userId, accountId);
+                    handleGetFailedAttempts(exchange, session, userId, accountId);
+                } else if (path.endsWith("/pin-attempts")) {
+                    handleGetPinAttempts(exchange, session);
                 } else if (path.endsWith("/sessions")) {
                     handleGetActiveSessions(exchange, userId, session.getSessionId());
                 } else if (path.endsWith("/events")) {
@@ -110,9 +112,21 @@ public class SecurityCenterHandler extends BaseHandler {
         }
     }
 
-    private void handleGetOverview(HttpExchange exchange, Long userId, Long accountId) throws SQLException, IOException {
+    private void handleGetOverview(HttpExchange exchange, SessionManager.Session session, Long userId, Long accountId) throws SQLException, IOException {
         SecurityOverview overview = securityCenterService.getSecurityOverview(userId, accountId);
+        overview.setRecentFailedAttempts(Math.max(overview.getRecentFailedAttempts(), session.getPinFailedAttempts()));
         sendJsonResponse(exchange, 200, JsonUtil.createSuccessResponse("Security overview retrieved successfully.", overview));
+    }
+
+    private void handleGetPinAttempts(HttpExchange exchange, SessionManager.Session session) throws IOException {
+        int failed = session.getPinFailedAttempts();
+        int max = com.atm.service.AtmPinSecurityService.MAX_PIN_ATTEMPTS;
+        int remaining = Math.max(0, max - failed);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("failedAttempts", failed);
+        data.put("remainingAttempts", remaining);
+        data.put("maxAttempts", max);
+        sendJsonResponse(exchange, 200, JsonUtil.createSuccessResponse("ATM PIN attempt status retrieved.", data));
     }
 
     private void handleGetLoginActivity(HttpExchange exchange, Long userId, int limit, int offset) throws SQLException, IOException {
@@ -125,15 +139,17 @@ public class SecurityCenterHandler extends BaseHandler {
         sendJsonResponse(exchange, 200, JsonUtil.createSuccessResponse("Login activity retrieved successfully.", data));
     }
 
-    private void handleGetFailedAttempts(HttpExchange exchange, Long userId, Long accountId) throws SQLException, IOException {
+    private void handleGetFailedAttempts(HttpExchange exchange, SessionManager.Session session, Long userId, Long accountId) throws SQLException, IOException {
         SecurityOverview overview = securityCenterService.getSecurityOverview(userId, accountId);
+        int currentFailed = Math.max(overview.getRecentFailedAttempts(), session.getPinFailedAttempts());
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("failedLoginAttempts30Days", overview.getFailedLoginAttempts30Days());
-        data.put("recentFailedAttempts", overview.getRecentFailedAttempts());
+        data.put("recentFailedAttempts", currentFailed);
+        data.put("remainingAttempts", Math.max(0, 3 - currentFailed));
         data.put("lastFailedAttemptTime", overview.getLastFailedAttemptTime());
         data.put("isLocked", overview.isLocked());
         data.put("lockoutRemainingSeconds", overview.getLockoutRemainingSeconds());
-        data.put("explanation", "Repeated incorrect login attempts may temporarily restrict access to protect your account.");
+        data.put("explanation", "Three consecutive incorrect ATM PIN attempts automatically log you out and invalidate your session.");
         sendJsonResponse(exchange, 200, JsonUtil.createSuccessResponse("Failed login attempts data retrieved.", data));
     }
 

@@ -1,11 +1,13 @@
 package com.atm.controller;
 
 import com.atm.exception.AtmException;
+import com.atm.exception.InvalidPinException;
 import com.atm.exception.UnauthorizedException;
 import com.atm.service.OtpService;
 import com.atm.service.UserProfileService;
 import com.atm.util.JsonUtil;
 import com.atm.util.SessionManager;
+import com.atm.util.UserAgentUtil;
 import com.sun.net.httpserver.HttpExchange;
 
 import java.io.IOException;
@@ -76,7 +78,7 @@ public class UserProfileHandler extends BaseHandler {
                 if (path.endsWith("/change-password")) {
                     handleChangePassword(exchange, userId, accountId, session);
                 } else if (path.endsWith("/change-pin")) {
-                    handleChangePin(exchange, userId, accountId);
+                    handleChangePin(exchange, session, userId, accountId);
                 } else if (path.endsWith("/logout-all")) {
                     handleLogoutAll(exchange, userId, accountId);
                 } else if (path.endsWith("/request-email-change")) {
@@ -95,7 +97,17 @@ public class UserProfileHandler extends BaseHandler {
             }
 
         } catch (UnauthorizedException e) {
-            sendJsonResponse(exchange, 401, JsonUtil.createErrorResponse(e.getMessage(), 401));
+            String expireCookie = SessionManager.buildCookieHeader("", true);
+            sendJsonResponse(exchange, 401, JsonUtil.createErrorResponse(e.getMessage(), 401), expireCookie);
+        } catch (InvalidPinException e) {
+            java.util.Map<String, Object> err = JsonUtil.createErrorResponse(e.getMessage(), 401);
+            err.put("pinError", true);
+            err.put("failedAttempts", e.getFailedAttempts());
+            err.put("remainingAttempts", e.getRemainingAttempts());
+            err.put("maxAttempts", e.getMaxAttempts());
+            err.put("loggedOut", e.isLoggedOut());
+            String cookieHeader = e.isLoggedOut() ? SessionManager.buildCookieHeader("", true) : null;
+            sendJsonResponse(exchange, 401, err, cookieHeader);
         } catch (AtmException e) {
             sendJsonResponse(exchange, e.getStatusCode(), JsonUtil.createErrorResponse(e.getMessage(), e.getStatusCode()));
         } catch (Exception e) {
@@ -149,7 +161,7 @@ public class UserProfileHandler extends BaseHandler {
     // 3. CHANGE ATM PIN
     // =========================================================================
 
-    private void handleChangePin(HttpExchange exchange, Long userId, Long accountId)
+    private void handleChangePin(HttpExchange exchange, SessionManager.Session session, Long userId, Long accountId)
             throws IOException, SQLException, AtmException {
 
         String body = readRequestBody(exchange);
@@ -159,7 +171,8 @@ public class UserProfileHandler extends BaseHandler {
         String newPin = (String) req.get("newPin");
         String confirmPin = (String) req.get("confirmPin");
 
-        profileService.changePin(accountId, userId, currentPin, newPin, confirmPin);
+        String deviceInfo = UserAgentUtil.parseClientLabel(exchange.getRequestHeaders().getFirst("User-Agent"));
+        profileService.changePin(session, accountId, userId, currentPin, newPin, confirmPin, deviceInfo);
         sendJsonResponse(exchange, 200, JsonUtil.createSuccessResponse(
                 "ATM Security PIN updated successfully. Use your new PIN for future terminal operations.", null));
     }

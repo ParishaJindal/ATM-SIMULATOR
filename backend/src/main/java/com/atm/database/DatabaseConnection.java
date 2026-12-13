@@ -390,9 +390,13 @@ public class DatabaseConnection {
                         created_at TEXT DEFAULT (datetime('now')),
                         last_activity_at TEXT DEFAULT (datetime('now')),
                         expires_at TEXT NOT NULL,
-                        is_revoked INTEGER NOT NULL DEFAULT 0
+                        is_revoked INTEGER NOT NULL DEFAULT 0,
+                        pin_failed_attempts INTEGER NOT NULL DEFAULT 0
                     );
                 """);
+                try {
+                    stmt.execute("ALTER TABLE user_sessions ADD COLUMN pin_failed_attempts INTEGER NOT NULL DEFAULT 0;");
+                } catch (SQLException ignored) {}
                 try {
                     stmt.execute("CREATE INDEX IF NOT EXISTS idx_login_act_user ON login_activity(user_id);");
                     stmt.execute("CREATE INDEX IF NOT EXISTS idx_sec_events_user ON security_events(user_id);");
@@ -744,11 +748,15 @@ public class DatabaseConnection {
                         last_activity_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                         expires_at TIMESTAMP NOT NULL,
                         is_revoked INT NOT NULL DEFAULT 0,
+                        pin_failed_attempts INT NOT NULL DEFAULT 0,
                         INDEX idx_user_sessions_user_id (user_id),
                         INDEX idx_user_sessions_public_id (public_id),
                         INDEX idx_user_sessions_expires_at (expires_at)
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
                 """);
+                try {
+                    stmt.execute("ALTER TABLE user_sessions ADD COLUMN pin_failed_attempts INT NOT NULL DEFAULT 0;");
+                } catch (SQLException ignored) {}
 
                 // Check demo accounts in MySQL
                 try (ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM accounts")) {

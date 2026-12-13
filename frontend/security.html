@@ -378,7 +378,10 @@
           <form id="change-pin-form">
             <!-- Current PIN -->
             <div class="sec-form-group">
-              <label for="current-pin" class="sec-label">Current ATM PIN</label>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; flex-wrap: wrap;">
+                <label for="current-pin" class="sec-label" style="margin-bottom: 0;">Current ATM PIN</label>
+                <span id="pin-attempts-indicator" style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);">3 of 3 attempts remaining</span>
+              </div>
               <div class="sec-input-wrap">
                 <input type="password" id="current-pin" class="sec-input pin-input-field" required maxlength="4" pattern="[0-9]{4}" placeholder="••••" inputmode="numeric" autocomplete="current-password">
                 <button type="button" class="sec-eye-toggle" data-target="current-pin" aria-label="Toggle Current PIN">

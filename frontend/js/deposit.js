@@ -63,48 +63,62 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
       }
 
-      try {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Processing Deposit with Java Server...";
+      const numAmount = parseFloat(rawAmount);
 
-        // Delegate entire financial deposit to Core Java backend
-        const response = await API.account.deposit(rawAmount);
-        const data = response.data;
+      VaultxPinModal.open({
+        title: "Confirm Cash Deposit",
+        subtitle: "Enter your 4-digit ATM PIN to authorize this deposit.",
+        summaryLabel: "Deposit Amount",
+        summaryValue: Validation.formatCurrency(numAmount),
+        confirmLabel: "Confirm Deposit",
+        onConfirm: async ({ pin, idempotencyKey }) => {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Processing Deposit with Java Server...";
 
-        // Populate receipt modal with backend-verified data
-        const refNumber = data.referenceNumber || `VX-20261105-${String(data.transactionId).padStart(6, '0')}`;
-        if (receiptTxIdEl) receiptTxIdEl.textContent = refNumber;
-        if (receiptAmountEl) receiptAmountEl.textContent = Validation.formatCurrency(data.amount);
-        if (receiptNewBalanceEl) receiptNewBalanceEl.textContent = Validation.formatCurrency(data.newBalance);
-        if (receiptTimestampEl) receiptTimestampEl.textContent = data.timestamp;
+          try {
+            // Delegate entire PIN-verified financial deposit to Core Java backend
+            const response = await API.account.deposit(rawAmount, pin, idempotencyKey);
+            const data = response.data;
 
-        const viewOfficialBtn = document.getElementById("view-official-receipt-btn");
-        if (viewOfficialBtn) {
-          viewOfficialBtn.href = `receipt.html?reference=${encodeURIComponent(refNumber)}`;
+            // Populate receipt modal with backend-verified data
+            const refNumber = data.referenceNumber || `VX-20261105-${String(data.transactionId).padStart(6, '0')}`;
+            if (receiptTxIdEl) receiptTxIdEl.textContent = refNumber;
+            if (receiptAmountEl) receiptAmountEl.textContent = Validation.formatCurrency(data.amount);
+            if (receiptNewBalanceEl) receiptNewBalanceEl.textContent = Validation.formatCurrency(data.newBalance);
+            if (receiptTimestampEl) receiptTimestampEl.textContent = data.timestamp;
+
+            const viewOfficialBtn = document.getElementById("view-official-receipt-btn");
+            if (viewOfficialBtn) {
+              viewOfficialBtn.href = `receipt.html?reference=${encodeURIComponent(refNumber)}`;
+            }
+
+            // Update current balance preview on page
+            currentBalance = parseFloat(data.newBalance);
+            if (currentBalanceEl) {
+              currentBalanceEl.textContent = Validation.formatCurrency(currentBalance);
+            }
+
+            // Show Receipt Modal
+            if (receiptModal) {
+              receiptModal.classList.add("active");
+            }
+
+            Validation.showToast(response.message || "Deposit successful!", "success");
+
+            // Clear input
+            amountInput.value = "";
+          } catch (err) {
+            console.error("Deposit transaction error:", err);
+            if (!(err.details && (err.details.pinError || err.details.loggedOut))) {
+              Validation.showToast(err.message || "Failed to process deposit.", "error");
+            }
+            throw err;
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Confirm Cash Deposit";
+          }
         }
-
-        // Update current balance preview on page
-        if (currentBalanceEl) {
-          currentBalanceEl.textContent = Validation.formatCurrency(data.newBalance);
-        }
-
-        // Show Receipt Modal
-        if (receiptModal) {
-          receiptModal.classList.add("active");
-        }
-
-        Validation.showToast(response.message || "Deposit successful!", "success");
-
-        // Clear input
-        amountInput.value = "";
-
-      } catch (err) {
-        console.error("Deposit transaction error:", err);
-        Validation.showToast(err.message || "Failed to process deposit.", "error");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Confirm Cash Deposit";
-      }
+      });
     });
   }
 

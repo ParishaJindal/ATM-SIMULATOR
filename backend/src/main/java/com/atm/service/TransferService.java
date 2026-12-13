@@ -9,6 +9,7 @@ import com.atm.exception.InvalidAmountException;
 import com.atm.exception.InvalidPinException;
 import com.atm.exception.InvalidRecipientException;
 import com.atm.exception.TransferFailedException;
+import com.atm.exception.UnauthorizedException;
 import com.atm.model.AccountStatus;
 import com.atm.model.BankAccount;
 import com.atm.model.TransactionType;
@@ -22,6 +23,7 @@ import com.atm.repository.UserRepository;
 import com.atm.model.MobileOtp;
 import com.atm.model.User;
 import com.atm.util.PhoneValidator;
+import com.atm.util.SessionManager;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import com.atm.util.PasswordHasher;
@@ -58,20 +60,21 @@ public class TransferService {
     private final UserRepository userRepository;
     private final SmsService smsService;
     private final MobileOtpService mobileOtpService;
+    private final AtmPinSecurityService atmPinSecurityService;
 
     // Per-account monitor locks to guarantee thread-safety while preventing global bottlenecks
     private static final Map<Long, Object> accountLocks = new ConcurrentHashMap<>();
 
     public TransferService() {
         this(new AccountRepository(), new TransactionRepository(), new TransferRepository(),
-                new UserRepository(), new SmsService(), new MobileOtpService());
+                new UserRepository(), new SmsService(), new MobileOtpService(), new AtmPinSecurityService());
     }
 
     public TransferService(AccountRepository accountRepository,
                            TransactionRepository transactionRepository,
                            TransferRepository transferRepository) {
         this(accountRepository, transactionRepository, transferRepository,
-                new UserRepository(), new SmsService(), new MobileOtpService());
+                new UserRepository(), new SmsService(), new MobileOtpService(), new AtmPinSecurityService());
     }
 
     public TransferService(AccountRepository accountRepository,
@@ -80,12 +83,24 @@ public class TransferService {
                            UserRepository userRepository,
                            SmsService smsService,
                            MobileOtpService mobileOtpService) {
+        this(accountRepository, transactionRepository, transferRepository,
+                userRepository, smsService, mobileOtpService, new AtmPinSecurityService());
+    }
+
+    public TransferService(AccountRepository accountRepository,
+                           TransactionRepository transactionRepository,
+                           TransferRepository transferRepository,
+                           UserRepository userRepository,
+                           SmsService smsService,
+                           MobileOtpService mobileOtpService,
+                           AtmPinSecurityService atmPinSecurityService) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.transferRepository = transferRepository;
         this.userRepository = userRepository;
         this.smsService = smsService;
         this.mobileOtpService = mobileOtpService;
+        this.atmPinSecurityService = atmPinSecurityService != null ? atmPinSecurityService : new AtmPinSecurityService();
     }
 
     private Object getAccountLock(Long accountId) {
@@ -167,11 +182,18 @@ public class TransferService {
     public TransferReceipt executeTransfer(Long senderAccountId, String recipientAccountNumber, BigDecimal amount,
                                           String rawPin, String note, String idempotencyKey)
             throws AtmException, SQLException {
-        return executeTransfer(senderAccountId, null, recipientAccountNumber, amount, rawPin, note, idempotencyKey, null);
+        return executeTransfer(null, senderAccountId, null, recipientAccountNumber, amount, rawPin, note, idempotencyKey, null, null);
     }
 
     public TransferReceipt executeTransfer(Long senderAccountId, Long senderUserId, String recipientAccountNumber,
                                           BigDecimal amount, String rawPin, String note, String idempotencyKey, String otp)
+            throws AtmException, SQLException {
+        return executeTransfer(null, senderAccountId, senderUserId, recipientAccountNumber, amount, rawPin, note, idempotencyKey, otp, null);
+    }
+
+    public TransferReceipt executeTransfer(SessionManager.Session session, Long senderAccountId, Long senderUserId,
+                                          String recipientAccountNumber, BigDecimal amount, String rawPin,
+                                          String note, String idempotencyKey, String otp, String deviceInfo)
             throws AtmException, SQLException {
 
         // 1. Check idempotency key if provided to prevent duplicate transfer execution
@@ -246,15 +268,24 @@ public class TransferService {
         }
 
         // Verify PIN hash
-        if (!PasswordHasher.verifyPin(rawPin.trim(), sender.getPinHash())) {
-            int newAttempts = sender.getFailedAttempts() + 1;
-            if (newAttempts >= 3) {
-                accountRepository.updateFailedAttempts(sender.getAccountId(), newAttempts, AccountStatus.LOCKED);
-                throw new AccountLockedException("Incorrect PIN. Maximum failed attempts exceeded. Account is now LOCKED.");
-            } else {
-                accountRepository.updateFailedAttempts(sender.getAccountId(), newAttempts, AccountStatus.ACTIVE);
-                int remaining = 3 - newAttempts;
-                throw new InvalidPinException("Incorrect ATM PIN. " + remaining + " attempt(s) remaining before lock.");
+        if (session != null) {
+            atmPinSecurityService.verifyPinForSession(session, sender, rawPin, "Money Transfer", deviceInfo);
+        } else {
+            synchronized (getAccountLock(senderAccountId)) {
+                BankAccount freshSender = accountRepository.findById(senderAccountId).orElse(sender);
+                if (!PasswordHasher.verifyPin(rawPin.trim(), freshSender.getPinHash())) {
+                    int newAttempts = freshSender.getFailedAttempts() + 1;
+                    if (newAttempts >= 3) {
+                        accountRepository.updateFailedAttempts(freshSender.getAccountId(), newAttempts, AccountStatus.LOCKED);
+                        throw new AccountLockedException("Incorrect PIN. Maximum failed attempts exceeded. Account is now LOCKED.");
+                    } else {
+                        accountRepository.updateFailedAttempts(freshSender.getAccountId(), newAttempts, AccountStatus.ACTIVE);
+                        int remaining = 3 - newAttempts;
+                        throw new InvalidPinException(AtmPinSecurityService.formatRemainingMessage(remaining), remaining, newAttempts, false);
+                    }
+                } else if (freshSender.getFailedAttempts() > 0) {
+                    accountRepository.updateFailedAttempts(freshSender.getAccountId(), 0, AccountStatus.ACTIVE);
+                }
             }
         }
 

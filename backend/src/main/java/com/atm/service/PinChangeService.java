@@ -6,6 +6,7 @@ import com.atm.exception.AccountNotFoundException;
 import com.atm.exception.AtmException;
 import com.atm.exception.InvalidPinException;
 import com.atm.exception.PinUpdateException;
+import com.atm.exception.UnauthorizedException;
 import com.atm.model.AccountStatus;
 import com.atm.model.BankAccount;
 import com.atm.model.User;
@@ -13,6 +14,7 @@ import com.atm.repository.AccountRepository;
 import com.atm.repository.UserRepository;
 import com.atm.util.PasswordHasher;
 import com.atm.util.PinValidator;
+import com.atm.util.SessionManager;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -37,20 +39,24 @@ public class PinChangeService {
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final AtmPinSecurityService atmPinSecurityService;
 
     // Per-account monitor locks preventing concurrent race conditions during PIN updates
     private static final Map<Long, Object> accountLocks = new ConcurrentHashMap<>();
 
     public PinChangeService() {
-        this.accountRepository = new AccountRepository();
-        this.userRepository = new UserRepository();
-        this.emailService = new EmailService();
+        this(new AccountRepository(), new UserRepository(), new EmailService(), new AtmPinSecurityService());
     }
 
     public PinChangeService(AccountRepository accountRepository, UserRepository userRepository, EmailService emailService) {
+        this(accountRepository, userRepository, emailService, new AtmPinSecurityService());
+    }
+
+    public PinChangeService(AccountRepository accountRepository, UserRepository userRepository, EmailService emailService, AtmPinSecurityService atmPinSecurityService) {
         this.accountRepository = accountRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
+        this.atmPinSecurityService = atmPinSecurityService != null ? atmPinSecurityService : new AtmPinSecurityService();
     }
 
     private Object getAccountLock(Long accountId) {
@@ -71,6 +77,12 @@ public class PinChangeService {
      * @throws SQLException If database update encounters an error.
      */
     public void changePin(Long accountId, Long userId, String currentPin, String newPin, String confirmPin)
+            throws AtmException, SQLException {
+        changePin(null, accountId, userId, currentPin, newPin, confirmPin, null);
+    }
+
+    public void changePin(SessionManager.Session session, Long accountId, Long userId,
+                          String currentPin, String newPin, String confirmPin, String deviceInfo)
             throws AtmException, SQLException {
 
         // 1. Resolve Account ID from Session
@@ -115,16 +127,20 @@ public class PinChangeService {
             }
 
             // 5. Verify Current PIN Hash in Constant Time
-            boolean validCurrent = PasswordHasher.verifyPin(cleanCurrent, account.getPinHash());
-            if (!validCurrent) {
-                int newAttempts = account.getFailedAttempts() + 1;
-                if (newAttempts >= MAX_PIN_ATTEMPTS) {
-                    accountRepository.updateFailedAttempts(accountId, newAttempts, AccountStatus.LOCKED);
-                    throw new AccountLockedException("Incorrect current PIN. Maximum failed attempts (3) exceeded. Your account has been LOCKED.");
-                } else {
-                    accountRepository.updateFailedAttempts(accountId, newAttempts, AccountStatus.ACTIVE);
-                    int remaining = MAX_PIN_ATTEMPTS - newAttempts;
-                    throw new InvalidPinException("Current ATM PIN entered is incorrect. " + remaining + " attempt(s) remaining before security lockout.", remaining);
+            if (session != null) {
+                atmPinSecurityService.verifyPinForSession(session, account, cleanCurrent, "Change ATM PIN", deviceInfo);
+            } else {
+                boolean validCurrent = PasswordHasher.verifyPin(cleanCurrent, account.getPinHash());
+                if (!validCurrent) {
+                    int newAttempts = account.getFailedAttempts() + 1;
+                    if (newAttempts >= MAX_PIN_ATTEMPTS) {
+                        accountRepository.updateFailedAttempts(accountId, newAttempts, AccountStatus.LOCKED);
+                        throw new AccountLockedException("Incorrect current PIN. Maximum failed attempts (3) exceeded. Your account has been LOCKED.");
+                    } else {
+                        accountRepository.updateFailedAttempts(accountId, newAttempts, AccountStatus.ACTIVE);
+                        int remaining = MAX_PIN_ATTEMPTS - newAttempts;
+                        throw new InvalidPinException(AtmPinSecurityService.formatRemainingMessage(remaining), remaining, newAttempts, false);
+                    }
                 }
             }
 

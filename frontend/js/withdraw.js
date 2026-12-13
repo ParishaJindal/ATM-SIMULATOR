@@ -77,49 +77,60 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
       }
 
-      try {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Dispensing Cash & Verifying Funds...";
+      VaultxPinModal.open({
+        title: "Confirm Cash Withdrawal",
+        subtitle: "Enter your 4-digit ATM PIN to authorize cash dispensing.",
+        summaryLabel: "Withdrawal Amount",
+        summaryValue: Validation.formatCurrency(numAmount),
+        confirmLabel: "Confirm Withdrawal",
+        onConfirm: async ({ pin, idempotencyKey }) => {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Dispensing Cash & Verifying Funds...";
 
-        // Delegate entire atomic withdrawal to Core Java backend
-        const response = await API.account.withdraw(rawAmount);
-        const data = response.data;
+          try {
+            // Delegate entire PIN-verified atomic withdrawal to Core Java backend
+            const response = await API.account.withdraw(rawAmount, pin, idempotencyKey);
+            const data = response.data;
 
-        // Populate receipt modal with backend-verified data
-        const refNumber = data.referenceNumber || `VX-20261105-${String(data.transactionId).padStart(6, '0')}`;
-        if (receiptTxIdEl) receiptTxIdEl.textContent = refNumber;
-        if (receiptAmountEl) receiptAmountEl.textContent = Validation.formatCurrency(data.amount);
-        if (receiptNewBalanceEl) receiptNewBalanceEl.textContent = Validation.formatCurrency(data.newBalance);
-        if (receiptTimestampEl) receiptTimestampEl.textContent = data.timestamp;
+            // Populate receipt modal with backend-verified data
+            const refNumber = data.referenceNumber || `VX-20261105-${String(data.transactionId).padStart(6, '0')}`;
+            if (receiptTxIdEl) receiptTxIdEl.textContent = refNumber;
+            if (receiptAmountEl) receiptAmountEl.textContent = Validation.formatCurrency(data.amount);
+            if (receiptNewBalanceEl) receiptNewBalanceEl.textContent = Validation.formatCurrency(data.newBalance);
+            if (receiptTimestampEl) receiptTimestampEl.textContent = data.timestamp;
 
-        const viewOfficialBtn = document.getElementById("view-official-receipt-btn");
-        if (viewOfficialBtn) {
-          viewOfficialBtn.href = `receipt.html?reference=${encodeURIComponent(refNumber)}`;
+            const viewOfficialBtn = document.getElementById("view-official-receipt-btn");
+            if (viewOfficialBtn) {
+              viewOfficialBtn.href = `receipt.html?reference=${encodeURIComponent(refNumber)}`;
+            }
+
+            // Update local balance tracker
+            serverBalance = parseFloat(data.newBalance);
+            if (currentBalanceEl) {
+              currentBalanceEl.textContent = Validation.formatCurrency(serverBalance);
+            }
+
+            // Show Receipt Modal
+            if (receiptModal) {
+              receiptModal.classList.add("active");
+            }
+
+            Validation.showToast(response.message || "Withdrawal completed successfully!", "success");
+
+            // Clear input
+            amountInput.value = "";
+          } catch (err) {
+            console.error("Withdrawal transaction error:", err);
+            if (!(err.details && (err.details.pinError || err.details.loggedOut))) {
+              Validation.showToast(err.message || "Withdrawal failed.", "error");
+            }
+            throw err;
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Dispense Cash";
+          }
         }
-
-        // Update local balance tracker
-        serverBalance = parseFloat(data.newBalance);
-        if (currentBalanceEl) {
-          currentBalanceEl.textContent = Validation.formatCurrency(serverBalance);
-        }
-
-        // Show Receipt Modal
-        if (receiptModal) {
-          receiptModal.classList.add("active");
-        }
-
-        Validation.showToast(response.message || "Withdrawal completed successfully!", "success");
-
-        // Clear input
-        amountInput.value = "";
-
-      } catch (err) {
-        console.error("Withdrawal transaction error:", err);
-        Validation.showToast(err.message || "Withdrawal failed.", "error");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Dispense Cash";
-      }
+      });
     });
   }
 

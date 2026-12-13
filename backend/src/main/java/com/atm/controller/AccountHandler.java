@@ -1,14 +1,17 @@
 package com.atm.controller;
 
 import com.atm.exception.AccountNotFoundException;
+import com.atm.exception.AtmException;
 import com.atm.exception.InsufficientBalanceException;
 import com.atm.exception.InvalidAmountException;
+import com.atm.exception.InvalidPinException;
 import com.atm.exception.UnauthorizedException;
 import com.atm.model.BankAccount;
 import com.atm.model.Transaction;
 import com.atm.service.ATMService;
 import com.atm.util.JsonUtil;
 import com.atm.util.SessionManager;
+import com.atm.util.UserAgentUtil;
 import com.sun.net.httpserver.HttpExchange;
 
 import java.io.IOException;
@@ -104,27 +107,16 @@ public class AccountHandler extends BaseHandler {
             return;
         }
 
+        String pin = req.get("pin") != null ? req.get("pin").toString() : null;
+        String idempotencyKey = req.get("idempotencyKey") != null ? req.get("idempotencyKey").toString() : null;
+        String deviceInfo = UserAgentUtil.parseClientLabel(exchange.getRequestHeaders().getFirst("User-Agent"));
+
         try {
-            Transaction tx = atmService.deposit(accountId, amount);
-
-            Map<String, Object> data = new LinkedHashMap<>();
-            data.put("transactionId", tx.getTransactionId());
-            data.put("referenceNumber", tx.getReferenceNumber());
-            data.put("type", tx.getTransactionType().name());
-            data.put("amount", tx.getAmount());
-            data.put("newBalance", tx.getBalanceAfter());
-            data.put("status", tx.getStatus().name());
-            data.put("currency", "INR");
-            data.put("timestamp", tx.getCreatedAt().format(FORMATTER));
-
+            Transaction tx = atmService.deposit(session, accountId, amount, pin, idempotencyKey, deviceInfo);
+            Map<String, Object> data = buildTransactionPayload(tx);
             sendJsonResponse(exchange, 200, JsonUtil.createSuccessResponse("Deposit of ₹" + tx.getAmount() + " processed successfully.", data));
-
-        } catch (InvalidAmountException e) {
-            sendJsonResponse(exchange, 400, JsonUtil.createErrorResponse(e.getMessage(), 400));
-        } catch (AccountNotFoundException e) {
-            sendJsonResponse(exchange, 404, JsonUtil.createErrorResponse(e.getMessage(), 404));
-        } catch (SQLException e) {
-            sendJsonResponse(exchange, 500, JsonUtil.createErrorResponse("Database error executing deposit: " + e.getMessage(), 500));
+        } catch (Exception e) {
+            handleOperationException(exchange, e, "deposit");
         }
     }
 
@@ -138,27 +130,55 @@ public class AccountHandler extends BaseHandler {
             return;
         }
 
+        String pin = req.get("pin") != null ? req.get("pin").toString() : null;
+        String idempotencyKey = req.get("idempotencyKey") != null ? req.get("idempotencyKey").toString() : null;
+        String deviceInfo = UserAgentUtil.parseClientLabel(exchange.getRequestHeaders().getFirst("User-Agent"));
+
         try {
-            Transaction tx = atmService.withdraw(accountId, amount);
-
-            Map<String, Object> data = new LinkedHashMap<>();
-            data.put("transactionId", tx.getTransactionId());
-            data.put("referenceNumber", tx.getReferenceNumber());
-            data.put("type", tx.getTransactionType().name());
-            data.put("amount", tx.getAmount());
-            data.put("newBalance", tx.getBalanceAfter());
-            data.put("status", tx.getStatus().name());
-            data.put("currency", "INR");
-            data.put("timestamp", tx.getCreatedAt().format(FORMATTER));
-
+            Transaction tx = atmService.withdraw(session, accountId, amount, pin, idempotencyKey, deviceInfo);
+            Map<String, Object> data = buildTransactionPayload(tx);
             sendJsonResponse(exchange, 200, JsonUtil.createSuccessResponse("Withdrawal of ₹" + tx.getAmount() + " dispensed successfully.", data));
+        } catch (Exception e) {
+            handleOperationException(exchange, e, "withdrawal");
+        }
+    }
 
-        } catch (InvalidAmountException | InsufficientBalanceException e) {
-            sendJsonResponse(exchange, 400, JsonUtil.createErrorResponse(e.getMessage(), 400));
-        } catch (AccountNotFoundException e) {
-            sendJsonResponse(exchange, 404, JsonUtil.createErrorResponse(e.getMessage(), 404));
-        } catch (SQLException e) {
-            sendJsonResponse(exchange, 500, JsonUtil.createErrorResponse("Database error executing withdrawal: " + e.getMessage(), 500));
+    private Map<String, Object> buildTransactionPayload(Transaction tx) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("transactionId", tx.getTransactionId());
+        data.put("referenceNumber", tx.getReferenceNumber());
+        data.put("type", tx.getTransactionType().name());
+        data.put("amount", tx.getAmount());
+        data.put("newBalance", tx.getBalanceAfter());
+        data.put("status", tx.getStatus().name());
+        data.put("currency", "INR");
+        data.put("timestamp", tx.getCreatedAt().format(FORMATTER));
+        return data;
+    }
+
+    private void handleOperationException(HttpExchange exchange, Exception ex, String operation) throws IOException {
+        if (ex instanceof UnauthorizedException) {
+            String expireCookie = SessionManager.buildCookieHeader("", true);
+            sendJsonResponse(exchange, 401, JsonUtil.createErrorResponse(ex.getMessage(), 401), expireCookie);
+        } else if (ex instanceof InvalidPinException pinEx) {
+            Map<String, Object> err = JsonUtil.createErrorResponse(pinEx.getMessage(), 401);
+            err.put("pinError", true);
+            err.put("failedAttempts", pinEx.getFailedAttempts());
+            err.put("remainingAttempts", pinEx.getRemainingAttempts());
+            err.put("maxAttempts", pinEx.getMaxAttempts());
+            err.put("loggedOut", pinEx.isLoggedOut());
+            String cookieHeader = pinEx.isLoggedOut() ? SessionManager.buildCookieHeader("", true) : null;
+            sendJsonResponse(exchange, 401, err, cookieHeader);
+        } else if (ex instanceof InvalidAmountException || ex instanceof InsufficientBalanceException) {
+            sendJsonResponse(exchange, 400, JsonUtil.createErrorResponse(ex.getMessage(), 400));
+        } else if (ex instanceof AccountNotFoundException) {
+            sendJsonResponse(exchange, 404, JsonUtil.createErrorResponse(ex.getMessage(), 404));
+        } else if (ex instanceof AtmException atmEx) {
+            sendJsonResponse(exchange, atmEx.getStatusCode(), JsonUtil.createErrorResponse(atmEx.getMessage(), atmEx.getStatusCode()));
+        } else if (ex instanceof SQLException) {
+            sendJsonResponse(exchange, 500, JsonUtil.createErrorResponse("Database error executing " + operation + ": " + ex.getMessage(), 500));
+        } else {
+            sendJsonResponse(exchange, 500, JsonUtil.createErrorResponse("Internal Server Error: " + ex.getMessage(), 500));
         }
     }
 

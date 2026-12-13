@@ -71,6 +71,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const confirmPinInput = document.getElementById("confirm-pin");
   const cancelPinBtn = document.getElementById("cancel-pin-btn");
   const pinAlert = document.getElementById("pin-change-alert");
+  const pinAttemptsIndicator = document.getElementById("pin-attempts-indicator");
 
   // Standard Header Logout
   const logoutBtn = document.getElementById("logout-btn");
@@ -142,6 +143,45 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadActiveSessions();
   await loadLoginActivity();
   await loadSecurityEvents();
+  await syncSecurityPinAttemptStatus();
+
+  async function syncSecurityPinAttemptStatus() {
+    try {
+      const res = await API.security.getPinAttempts();
+      if (res && res.data) {
+        const failed = Number(res.data.failedAttempts || 0);
+        const remaining = Number(res.data.remainingAttempts ?? 3);
+        const max = Number(res.data.maxAttempts || 3);
+        updateSecurityPinIndicator(failed, remaining, max);
+        if (failed > 0 && remaining > 0) {
+          const remText = remaining === 1 ? "1 attempt remaining" : `${remaining} attempts remaining`;
+          showPinAlert("danger", `Warning: Incorrect ATM PIN previously entered. ${remText} before automatic logout.`);
+        }
+      }
+    } catch (e) {
+      // Handled by API interceptor on 401
+    }
+  }
+
+  function updateSecurityPinIndicator(failedAttempts, remainingAttempts, maxAttempts = 3) {
+    if (!pinAttemptsIndicator) return;
+    if (remainingAttempts <= 0) {
+      pinAttemptsIndicator.textContent = "0 of " + maxAttempts + " attempts remaining (Logged Out)";
+      pinAttemptsIndicator.style.color = "var(--danger)";
+      return;
+    }
+    const text = remainingAttempts === 1
+      ? `1 of ${maxAttempts} attempt remaining`
+      : `${remainingAttempts} of ${maxAttempts} attempts remaining`;
+    pinAttemptsIndicator.textContent = text;
+    if (failedAttempts === 0) {
+      pinAttemptsIndicator.style.color = "var(--text-secondary)";
+    } else if (remainingAttempts === 1) {
+      pinAttemptsIndicator.style.color = "var(--danger)";
+    } else {
+      pinAttemptsIndicator.style.color = "var(--accent)";
+    }
+  }
 
   // =========================================================================
   // 1. SECURITY OVERVIEW LOADER
@@ -663,14 +703,53 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         await API.user.changePin(currentPin, newPin, confirmPin);
         showPinAlert("success", "ATM PIN updated successfully!");
+        updateSecurityPinIndicator(0, 3, 3);
         Validation.showToast("ATM PIN successfully updated.", "success");
         pinForm.reset();
         await loadSecurityOverview();
         await loadSecurityEvents();
       } catch (err) {
+        const details = err.details || {};
+        if (details.loggedOut === true) {
+          const lockoutMsg = err.message || "Maximum incorrect PIN attempts reached. For your security, you have been logged out.";
+          updateSecurityPinIndicator(3, 0, 3);
+          showPinAlert("danger", lockoutMsg);
+          Validation.showToast(lockoutMsg, "error", 5000);
+
+          if (currentPinInput) { currentPinInput.value = ""; currentPinInput.disabled = true; }
+          if (newPinInput) newPinInput.disabled = true;
+          if (confirmPinInput) confirmPinInput.disabled = true;
+          if (cancelPinBtn) cancelPinBtn.disabled = true;
+          if (submitPinBtn) {
+            submitPinBtn.disabled = true;
+            submitPinBtn.textContent = "Session Terminated";
+          }
+
+          if (window.Auth && typeof window.Auth.handlePinLockoutRedirect === "function") {
+            window.Auth.handlePinLockoutRedirect(lockoutMsg, 1800);
+          } else {
+            sessionStorage.removeItem("ATM_SESSION_TOKEN");
+            sessionStorage.setItem("AUTH_LOGOUT_REASON", lockoutMsg);
+            setTimeout(() => { window.location.href = "login.html?reason=pin_lockout"; }, 1800);
+          }
+          return;
+        }
+
+        if (details.pinError === true) {
+          const failed = Number(details.failedAttempts || 0);
+          const remaining = Number(details.remainingAttempts ?? 0);
+          const max = Number(details.maxAttempts || 3);
+          updateSecurityPinIndicator(failed, remaining, max);
+          if (currentPinInput) {
+            currentPinInput.value = "";
+            currentPinInput.focus();
+          }
+          await loadSecurityOverview();
+          await loadSecurityEvents();
+        }
         showPinAlert("danger", err.message || "Failed to update ATM PIN.");
       } finally {
-        if (submitPinBtn) {
+        if (submitPinBtn && !submitPinBtn.textContent.includes("Session Terminated")) {
           submitPinBtn.disabled = false;
           submitPinBtn.textContent = "Update PIN";
         }
@@ -729,6 +808,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function formatEventType(type) {
     if (!type) return "Security Event";
+    if (type === "ATM_PIN_VERIFIED") return "ATM PIN Verified";
+    if (type === "ATM_PIN_FAILED") return "ATM PIN Failed";
+    if (type === "ATM_PIN_LOCKOUT") return "ATM PIN Lockout";
     return type
       .replace(/_/g, " ")
       .toLowerCase()

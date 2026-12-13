@@ -9,6 +9,8 @@ import com.atm.model.BankAccount;
 import com.atm.model.User;
 import com.atm.repository.AccountRepository;
 import com.atm.service.AuthenticationService;
+import com.atm.service.EmailService;
+import com.atm.service.LoginNotificationService;
 import com.atm.service.OtpService;
 import com.atm.service.PasswordResetService;
 import com.atm.service.RegistrationService;
@@ -38,6 +40,7 @@ public class AuthHandler extends BaseHandler {
     private final com.atm.repository.LoginActivityRepository loginActivityRepository;
     private final com.atm.repository.SecurityEventRepository securityEventRepository;
     private final com.atm.repository.UserSessionRepository userSessionRepository;
+    private final LoginNotificationService loginNotificationService;
 
     public AuthHandler() {
         this.authService = new AuthenticationService();
@@ -49,6 +52,7 @@ public class AuthHandler extends BaseHandler {
         this.loginActivityRepository = new com.atm.repository.LoginActivityRepository();
         this.securityEventRepository = new com.atm.repository.SecurityEventRepository();
         this.userSessionRepository = new com.atm.repository.UserSessionRepository();
+        this.loginNotificationService = new LoginNotificationService(new EmailService(), this.userRepository, this.accountRepository);
     }
 
     public AuthHandler(AuthenticationService authService,
@@ -56,6 +60,15 @@ public class AuthHandler extends BaseHandler {
                        PasswordResetService passwordResetService,
                        OtpService otpService,
                        AccountRepository accountRepository) {
+        this(authService, registrationService, passwordResetService, otpService, accountRepository, new LoginNotificationService());
+    }
+
+    public AuthHandler(AuthenticationService authService,
+                       RegistrationService registrationService,
+                       PasswordResetService passwordResetService,
+                       OtpService otpService,
+                       AccountRepository accountRepository,
+                       LoginNotificationService loginNotificationService) {
         this.authService = authService;
         this.registrationService = registrationService;
         this.passwordResetService = passwordResetService;
@@ -65,6 +78,7 @@ public class AuthHandler extends BaseHandler {
         this.loginActivityRepository = new com.atm.repository.LoginActivityRepository();
         this.securityEventRepository = new com.atm.repository.SecurityEventRepository();
         this.userSessionRepository = new com.atm.repository.UserSessionRepository();
+        this.loginNotificationService = loginNotificationService != null ? loginNotificationService : new LoginNotificationService();
     }
 
     @Override
@@ -216,6 +230,10 @@ public class AuthHandler extends BaseHandler {
                 securityEventRepository.save(sec);
             } catch (Exception ignored) {}
 
+            // Dispatch real login notification email strictly after successful authentication
+            // Never fails login or exposes SMTP credentials
+            EmailService.EmailDeliveryResult emailResult = loginNotificationService.notifySuccessfulLogin(session);
+
             // Issue secure session cookie
             String cookieHeader = SessionManager.buildCookieHeader(session.getSessionId(), false);
 
@@ -223,7 +241,14 @@ public class AuthHandler extends BaseHandler {
             data.put("accountId", session.getAccountId());
             data.put("accountNumber", session.getAccountNumber());
             data.put("holderName", session.getHolderName());
+            int failedPin = session.getPinFailedAttempts();
+            data.put("pinFailedAttempts", failedPin);
+            data.put("pinRemainingAttempts", Math.max(0, com.atm.service.AtmPinSecurityService.MAX_PIN_ATTEMPTS - failedPin));
+            data.put("pinMaxAttempts", com.atm.service.AtmPinSecurityService.MAX_PIN_ATTEMPTS);
             data.put("sessionId", session.getSessionId());
+            data.put("emailNotificationSent", emailResult.isSent());
+            data.put("emailNotificationStatus", emailResult.getStatus());
+            data.put("emailNotificationMessage", emailResult.getUserMessage());
 
             String accNum = session.getAccountNumber();
             if (accNum != null && accNum.length() >= 4) {
@@ -278,9 +303,17 @@ public class AuthHandler extends BaseHandler {
                         browser, device, ip, outcome);
                 loginActivityRepository.save(act);
 
+                String secEventType = "LOGIN_FAILED";
+                String secDesc = "Failed login attempt (" + outcome + ") from " + clientLabel;
+                if ("INVALID_PIN".equals(outcome)) {
+                    secEventType = com.atm.service.AtmPinSecurityService.EVENT_PIN_FAILED;
+                    secDesc = "Failed ATM Terminal PIN authentication for account ID " + accountId + " from " + clientLabel;
+                } else if ("ACCOUNT_LOCKED".equals(outcome)) {
+                    secEventType = com.atm.service.AtmPinSecurityService.EVENT_PIN_LOCKOUT;
+                    secDesc = "Account ID " + accountId + " locked after 3 failed ATM PIN attempts from " + clientLabel;
+                }
                 com.atm.model.SecurityEvent sec = new com.atm.model.SecurityEvent(
-                        null, userId, "LOGIN_FAILED",
-                        "Failed login attempt (" + outcome + ") from " + clientLabel, clientLabel, java.time.LocalDateTime.now());
+                        null, userId, secEventType, secDesc, clientLabel, java.time.LocalDateTime.now());
                 securityEventRepository.save(sec);
             }
         } catch (Exception ignored) {}
@@ -421,6 +454,10 @@ public class AuthHandler extends BaseHandler {
             data.put("accountId", session.getAccountId());
             data.put("accountNumber", session.getAccountNumber());
             data.put("holderName", session.getHolderName());
+            int failedPin = session.getPinFailedAttempts();
+            data.put("pinFailedAttempts", failedPin);
+            data.put("pinRemainingAttempts", Math.max(0, com.atm.service.AtmPinSecurityService.MAX_PIN_ATTEMPTS - failedPin));
+            data.put("pinMaxAttempts", com.atm.service.AtmPinSecurityService.MAX_PIN_ATTEMPTS);
 
             String accNum = session.getAccountNumber();
             if (accNum != null && accNum.length() >= 4) {

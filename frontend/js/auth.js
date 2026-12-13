@@ -27,8 +27,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 1. Check URL Parameters for Alerts
   const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get("expired") === "true") {
-    showAlert("Your session has expired. Please sign in again.");
+  const storedLogoutReason = sessionStorage.getItem("AUTH_LOGOUT_REASON");
+  if (urlParams.get("reason") === "pin_lockout") {
+    sessionStorage.removeItem("ATM_SESSION_TOKEN");
+    sessionStorage.removeItem("AUTH_LOGOUT_REASON");
+    showAlert(
+      storedLogoutReason ||
+      "Security Notice: Automatic logout occurred due to three consecutive incorrect ATM PIN attempts. Please sign in again."
+    );
+  } else if (urlParams.get("expired") === "true") {
+    sessionStorage.removeItem("ATM_SESSION_TOKEN");
+    if (storedLogoutReason) {
+      sessionStorage.removeItem("AUTH_LOGOUT_REASON");
+      showAlert(storedLogoutReason);
+    } else {
+      showAlert("Your session has expired. Please sign in again.");
+    }
+  } else if (storedLogoutReason) {
+    sessionStorage.removeItem("ATM_SESSION_TOKEN");
+    sessionStorage.removeItem("AUTH_LOGOUT_REASON");
+    showAlert(storedLogoutReason);
   } else if (urlParams.get("reset") === "success") {
     showSuccess("Password reset successfully! You can now log in with your new password.");
   } else if (urlParams.get("registered") === "true") {
@@ -139,11 +157,11 @@ document.addEventListener("DOMContentLoaded", () => {
       setBtnLoading(webLoginBtn, true, "Signing In...");
 
       try {
-        const response = await API.auth.login({ email, password });
-        showSuccess(`Welcome back, ${response.data.holderName}! Loading your dashboard...`);
+        await API.auth.login({ email, password });
+        showSuccess("Login successful! Welcome to VaultX.");
         setTimeout(() => {
           window.location.href = "dashboard.html";
-        }, 800);
+        }, 1200);
       } catch (err) {
         showAlert(err.message || "Invalid email or password.");
       } finally {
@@ -173,11 +191,11 @@ document.addEventListener("DOMContentLoaded", () => {
       setBtnLoading(atmLoginBtn, true, "Authenticating Terminal...");
 
       try {
-        const response = await API.auth.login({ accountNumber, pin });
-        showSuccess(`Authenticated as ${response.data.holderName}! Accessing terminal...`);
+        await API.auth.login({ accountNumber, pin });
+        showSuccess("Login successful! Welcome to VaultX.");
         setTimeout(() => {
           window.location.href = "dashboard.html";
-        }, 800);
+        }, 1200);
       } catch (err) {
         let msg = err.message || "Authentication failed.";
         if (err.details && err.details.remainingAttempts !== undefined) {
