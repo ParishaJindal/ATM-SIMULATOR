@@ -57,7 +57,7 @@ public class TransactionHandler extends BaseHandler {
             if (path.endsWith("/summary")) {
                 handleSummary(exchange, accountId);
             } else if (path.endsWith("/export")) {
-                handleExport(exchange, accountId, session);
+                handleExport(exchange, accountId, session, uri.getQuery());
             } else if (path.endsWith("/transactions") || path.endsWith("/transactions/")) {
                 handleList(exchange, accountId, uri.getQuery());
             } else {
@@ -66,25 +66,30 @@ public class TransactionHandler extends BaseHandler {
 
         } catch (UnauthorizedException e) {
             sendJsonResponse(exchange, 401, JsonUtil.createErrorResponse(e.getMessage(), 401));
-        } catch (Exception ex) {
+        } catch (Throwable ex) {
+            ex.printStackTrace();
             sendJsonResponse(exchange, 500, JsonUtil.createErrorResponse("Internal Server Error: " + ex.getMessage(), 500));
         }
     }
 
-    private void handleList(HttpExchange exchange, Long accountId, String query) throws IOException {
-        try {
-            TransactionType filterType = null;
-            if (query != null && query.contains("type=")) {
-                String[] params = query.split("&");
-                for (String p : params) {
-                    if (p.startsWith("type=")) {
-                        String val = p.substring("type=".length()).trim();
-                        if (!"ALL".equalsIgnoreCase(val) && !val.isEmpty()) {
-                            filterType = TransactionType.fromString(val);
-                        }
-                    }
+    private TransactionType parseTypeFilter(String query) {
+        if (query == null || !query.contains("type=")) {
+            return null;
+        }
+        for (String p : query.split("&")) {
+            if (p.startsWith("type=")) {
+                String val = p.substring("type=".length()).trim();
+                if (!"ALL".equalsIgnoreCase(val) && !val.isEmpty()) {
+                    return TransactionType.fromString(val);
                 }
             }
+        }
+        return null;
+    }
+
+    private void handleList(HttpExchange exchange, Long accountId, String query) throws IOException {
+        try {
+            TransactionType filterType = parseTypeFilter(query);
 
             List<Transaction> list;
             if (filterType != null) {
@@ -124,10 +129,13 @@ public class TransactionHandler extends BaseHandler {
         }
     }
 
-    private void handleExport(HttpExchange exchange, Long accountId, SessionManager.Session session) throws IOException {
+    private void handleExport(HttpExchange exchange, Long accountId, SessionManager.Session session, String query) throws IOException {
         try {
-            String csv = transactionService.exportToCsv(accountId);
-            String filename = "transactions_" + session.getAccountNumber() + ".csv";
+            TransactionType filterType = parseTypeFilter(query);
+            String csv = transactionService.exportToCsv(accountId, filterType);
+            String accSuffix = session.getAccountNumber() != null ? session.getAccountNumber() : String.valueOf(accountId);
+            String dateTag = java.time.LocalDate.now().toString();
+            String filename = "vaultx_transactions_" + accSuffix + "_" + dateTag + ".csv";
             sendTextResponse(exchange, 200, csv, "text/csv; charset=UTF-8", "attachment; filename=\"" + filename + "\"");
         } catch (SQLException e) {
             sendJsonResponse(exchange, 500, JsonUtil.createErrorResponse("Database error exporting CSV: " + e.getMessage(), 500));

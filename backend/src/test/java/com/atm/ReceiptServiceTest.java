@@ -268,4 +268,22 @@ public class ReceiptServiceTest {
             assertEquals("SUCCESSFUL", r.getStatus());
         }
     }
+
+    @Test
+    @DisplayName("10. Receipt lookup by numeric transaction ID and rejection of invalid IDs")
+    public void testReceiptByNumericTransactionIdAndInvalidId() throws Exception {
+        Transaction tx = atmService.deposit(aliceAccId, BigDecimal.valueOf(300.00));
+
+        Receipt byNumeric = receiptService.getReceipt(String.valueOf(tx.getTransactionId()), aliceAccId);
+        assertEquals(tx.getReferenceNumber(), byNumeric.getReferenceNumber());
+        assertEquals("DEPOSIT", byNumeric.getTransactionType());
+
+        Receipt byPrefixedId = receiptService.getReceipt("TXN-" + tx.getTransactionId(), aliceAccId);
+        assertEquals(tx.getReferenceNumber(), byPrefixedId.getReferenceNumber());
+
+        assertThrows(ReceiptNotFoundException.class, () ->
+                receiptService.getReceipt("99999999", aliceAccId));
+        assertThrows(ForbiddenException.class, () ->
+                receiptService.getReceipt(String.valueOf(tx.getTransactionId()), bobAccId));
+    }
 }

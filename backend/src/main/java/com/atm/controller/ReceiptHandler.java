@@ -82,7 +82,7 @@ public class ReceiptHandler extends BaseHandler {
             sendJsonResponse(exchange, 404, JsonUtil.createErrorResponse(e.getMessage(), 404));
         } catch (AtmException e) {
             sendJsonResponse(exchange, e.getStatusCode(), JsonUtil.createErrorResponse(e.getMessage(), e.getStatusCode()));
-        } catch (Exception e) {
+        } catch (Throwable e) {
             e.printStackTrace();
             sendJsonResponse(exchange, 500, JsonUtil.createErrorResponse("Internal Server Error processing receipt request", 500));
         }

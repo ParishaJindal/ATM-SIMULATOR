@@ -145,22 +145,36 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Export CSV Handler
   if (exportCsvBtn) {
     exportCsvBtn.addEventListener("click", async () => {
+      if (!allTransactions || allTransactions.length === 0) {
+        Validation.showToast("No transactions available to export.", "info");
+        return;
+      }
+
       try {
         exportCsvBtn.disabled = true;
-        exportCsvBtn.textContent = "Generating CSV from Java...";
+        exportCsvBtn.textContent = "Exporting CSV...";
 
-        const csvContent = await API.transactions.downloadCsv();
+        const result = await API.transactions.downloadCsv(currentFilter);
+        const csvContent = typeof result === "string" ? result : (result && result.csvText ? result.csvText : "");
+        const filename = (result && result.filename) || `vaultx_transactions_${new Date().toISOString().slice(0, 10)}.csv`;
 
-        // Create virtual download element
-        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const nonEmptyLines = csvContent.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (nonEmptyLines.length <= 1) {
+          Validation.showToast("No transactions matched for CSV export.", "info");
+          return;
+        }
+
+        // Prepend UTF-8 BOM so Excel / Numbers render INR (₹) cleanly
+        const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.setAttribute("href", url);
-        link.setAttribute("download", `atm_transactions_${new Date().toISOString().slice(0, 10)}.csv`);
+        link.href = url;
+        link.download = filename;
+        link.style.display = "none";
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
 
         Validation.showToast("Transaction history exported to CSV!", "success");
 

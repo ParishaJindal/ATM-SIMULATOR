@@ -94,38 +94,50 @@ public class ReceiptService {
             }
         }
 
-        // 3. Next check if it matches a transaction in transactions table
+        // 3. Next check if it matches a transaction in transactions table by reference
         Optional<Transaction> txOpt = receiptRepository.findTransactionByReference(ref);
         if (txOpt.isPresent()) {
-            Transaction tx = txOpt.get();
-
-            // Check authorization
-            if (!currentAccountId.equals(tx.getAccountId())) {
-                throw new ForbiddenException("Access denied: You are not authorized to view this receipt");
-            }
-
-            // Check that the transaction was successful (failed or rolled-back transactions never produce a receipt)
-            if (tx.getStatus() != TransactionStatus.SUCCESS) {
-                throw new ReceiptNotFoundException("No successful receipt available for uncommitted or failed transaction");
-            }
-
-            // If it's a transfer transaction, attempt to link with full transfer entity
-            if (tx.getTransactionType() == TransactionType.TRANSFER_SENT ||
-                tx.getTransactionType() == TransactionType.TRANSFER_RECEIVED ||
-                tx.getTransactionType() == TransactionType.TRANSFER) {
-
-                Optional<Transfer> relatedTransfer = receiptRepository.findTransferForTransaction(tx);
-                if (relatedTransfer.isPresent()) {
-                    return buildTransferReceipt(relatedTransfer.get(), currentAccountId);
-                }
-            }
-
-            // Standard Deposit or Withdrawal receipt
-            return buildTransactionReceipt(tx);
+            return buildVerifiedTransactionReceipt(txOpt.get(), currentAccountId);
         }
 
-        // 4. Not found in either
+        // 4. Also support lookup by numeric transaction ID (e.g. "51", "TXN-51", "#TXN-51")
+        String normalizedId = ref.replaceFirst("^(?i)#?TXN-?", "").trim();
+        if (normalizedId.matches("^\\d+$") && transactionRepository != null) {
+            try {
+                long txId = Long.parseLong(normalizedId);
+                Optional<Transaction> byIdOpt = transactionRepository.findById(txId);
+                if (byIdOpt.isPresent()) {
+                    return buildVerifiedTransactionReceipt(byIdOpt.get(), currentAccountId);
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
+        // 5. Not found in transfers or transactions
         throw new ReceiptNotFoundException("Receipt not found for reference number: " + ref);
+    }
+
+    private Receipt buildVerifiedTransactionReceipt(Transaction tx, Long currentAccountId)
+            throws SQLException, AtmException {
+        if (!currentAccountId.equals(tx.getAccountId())) {
+            throw new ForbiddenException("Access denied: You are not authorized to view this receipt");
+        }
+
+        if (tx.getStatus() != TransactionStatus.SUCCESS) {
+            throw new ReceiptNotFoundException("No successful receipt available for uncommitted or failed transaction");
+        }
+
+        if (tx.getTransactionType() == TransactionType.TRANSFER_SENT ||
+            tx.getTransactionType() == TransactionType.TRANSFER_RECEIVED ||
+            tx.getTransactionType() == TransactionType.TRANSFER) {
+
+            Optional<Transfer> relatedTransfer = receiptRepository.findTransferForTransaction(tx);
+            if (relatedTransfer.isPresent()) {
+                return buildTransferReceipt(relatedTransfer.get(), currentAccountId);
+            }
+        }
+
+        return buildTransactionReceipt(tx);
     }
 
     /**

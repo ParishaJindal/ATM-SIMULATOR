@@ -34,6 +34,7 @@ public abstract class BaseHandler implements HttpHandler {
         }
         exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, OPTIONS, PUT, DELETE");
         exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, X-Session-ID");
+        exchange.getResponseHeaders().set("Access-Control-Expose-Headers", "Content-Disposition");
         exchange.getResponseHeaders().set("Access-Control-Allow-Credentials", "true");
     }
 

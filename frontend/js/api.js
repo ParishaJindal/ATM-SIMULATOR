@@ -38,6 +38,12 @@ const API = {
       config.body = JSON.stringify(options.body);
     }
 
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    if (controller && !config.signal) {
+      config.signal = controller.signal;
+    }
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
+
     try {
       const response = await fetch(`${this.getBaseUrl()}${endpoint}`, config);
 
@@ -91,11 +97,16 @@ const API = {
 
       return result;
     } catch (err) {
+      if (err.name === "AbortError") {
+        throw new Error("Request timed out while waiting for the VaultX Java Server.");
+      }
       if (!err.status) {
         console.error("Network or connection failure to Java backend:", err);
         throw new Error("Unable to reach ATM Java Server. Please ensure the backend is running on port 8080 (http://localhost:8080).");
       }
       throw err;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   },
 
@@ -370,22 +381,57 @@ const API = {
       });
     },
 
-    async downloadCsv() {
+    async downloadCsv(type = "ALL") {
       const token = sessionStorage.getItem("ATM_SESSION_TOKEN");
       const headers = {};
       if (token) {
         headers["Authorization"] = `Bearer ${token}`;
       }
+      const query = type && type !== "ALL" ? `?type=${encodeURIComponent(type)}` : "";
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
 
-      const response = await fetch(`${API.getBaseUrl()}/transactions/export`, {
-        method: "GET",
-        headers,
-        credentials: "include"
-      });
-      if (!response.ok) {
-        throw new Error("Failed to export CSV from server.");
+      try {
+        const response = await fetch(`${API.getBaseUrl()}/transactions/export${query}`, {
+          method: "GET",
+          headers,
+          credentials: "include",
+          signal: controller ? controller.signal : undefined
+        });
+
+        if (response.status === 401) {
+          if (window.Auth && typeof window.Auth.clearSensitiveState === "function") {
+            window.Auth.clearSensitiveState();
+          }
+          window.location.href = "login.html?expired=true";
+          throw new Error("Session expired. Please login again.");
+        }
+
+        if (!response.ok) {
+          let errMsg = "Failed to export CSV from server.";
+          try {
+            const errJson = await response.json();
+            if (errJson && errJson.error) errMsg = errJson.error;
+          } catch {}
+          throw new Error(errMsg);
+        }
+
+        const csvText = await response.text();
+        const disposition = response.headers.get("content-disposition") || "";
+        const match = disposition.match(/filename="?([^"]+)"?/i);
+        const filename = match && match[1]
+          ? match[1].trim()
+          : `vaultx_transactions_${new Date().toISOString().slice(0, 10)}.csv`;
+
+        return { csvText, filename };
+      } catch (err) {
+        if (err.name === "AbortError") {
+          throw new Error("CSV export timed out. Please try again.");
+        }
+        throw err;
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
       }
-      return await response.text();
     }
   },
 

@@ -2,7 +2,9 @@ package com.atm.service;
 
 import com.atm.model.Transaction;
 import com.atm.model.TransactionType;
+import com.atm.model.Transfer;
 import com.atm.repository.TransactionRepository;
+import com.atm.repository.TransferRepository;
 import com.atm.util.CsvExporter;
 
 import java.io.IOException;
@@ -10,6 +12,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.SQLException;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,13 +26,19 @@ import java.util.stream.Collectors;
 public class TransactionService {
 
     private final TransactionRepository transactionRepository;
+    private final TransferRepository transferRepository;
 
     public TransactionService() {
-        this.transactionRepository = new TransactionRepository();
+        this(new TransactionRepository(), new TransferRepository());
     }
 
     public TransactionService(TransactionRepository transactionRepository) {
+        this(transactionRepository, new TransferRepository());
+    }
+
+    public TransactionService(TransactionRepository transactionRepository, TransferRepository transferRepository) {
         this.transactionRepository = transactionRepository;
+        this.transferRepository = transferRepository;
     }
 
     /**
@@ -142,12 +151,52 @@ public class TransactionService {
     }
 
     /**
-     * Exports transactions for an account to a CSV document.
+     * Exports transactions for an account to a CSV document, enriching descriptions when available.
      * Demonstrates: Java File I/O, try-with-resources, and Generics.
      */
     public String exportToCsv(Long accountId) throws SQLException, IOException {
-        List<Transaction> transactions = getTransactionsForAccount(accountId);
-        return CsvExporter.exportTransactionsToCsv(transactions);
+        return exportToCsv(accountId, null);
+    }
+
+    /**
+     * Exports filtered or full transactions for an account to a CSV document.
+     */
+    public String exportToCsv(Long accountId, TransactionType filterType) throws SQLException, IOException {
+        List<Transaction> transactions = (filterType != null)
+                ? filterByType(accountId, filterType)
+                : getTransactionsForAccount(accountId);
+
+        Map<Long, String> descriptions = new HashMap<>();
+        if (transferRepository != null && !transactions.isEmpty()) {
+            try {
+                List<Transfer> transfers = transferRepository.findByAccountId(accountId);
+                Map<String, Transfer> transferByRef = new HashMap<>();
+                for (Transfer tf : transfers) {
+                    if (tf.getReferenceNumber() != null) {
+                        transferByRef.put(tf.getReferenceNumber(), tf);
+                    }
+                }
+                for (Transaction tx : transactions) {
+                    if (tx.getTransactionId() == null) continue;
+                    String ref = tx.getReferenceNumber();
+                    if (ref != null) {
+                        String stripped = ref.replace("-S", "").replace("-R", "");
+                        Transfer matched = transferByRef.get(stripped);
+                        if (matched != null) {
+                            String note = matched.getTransferNote();
+                            String prefix = tx.getTransactionType() == TransactionType.TRANSFER_RECEIVED
+                                    ? "Transfer Received"
+                                    : "Transfer Sent";
+                            descriptions.put(tx.getTransactionId(),
+                                    (note != null && !note.isBlank()) ? prefix + ": " + note.trim() : prefix);
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // Fallback safely to default transaction descriptions if transfer enrichment fails
+            }
+        }
+        return CsvExporter.exportTransactionsToCsv(transactions, descriptions);
     }
 }
 

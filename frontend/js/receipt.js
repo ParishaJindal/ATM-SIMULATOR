@@ -14,14 +14,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   let currentReceiptAmount = 0;
 
-  // Extract reference number from URL: e.g. receipt.html?reference=VX-20261105-000123
+  // Extract reference number or transaction ID from URL:
+  // e.g. receipt.html?reference=VX-20261105-000123 or receipt.html?id=51
   const urlParams = new URLSearchParams(window.location.search);
-  const referenceParam = urlParams.get("reference") || urlParams.get("ref");
+  const referenceParam = urlParams.get("reference")
+    || urlParams.get("ref")
+    || urlParams.get("transactionId")
+    || urlParams.get("id");
 
   if (!referenceParam || referenceParam.trim() === "") {
     showError(
       "Missing Reference Number",
-      "No transaction reference was provided in the URL. Please select a transaction from your transaction history or perform a new deposit, withdrawal, or transfer."
+      "No transaction reference or ID was provided in the URL. Please select a transaction from your transaction history or perform a new deposit, withdrawal, or transfer."
     );
     return;
   }
@@ -29,16 +33,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const cleanRef = referenceParam.trim();
 
   try {
-    // Check local session authentication
-    const user = (typeof Auth !== "undefined" && Auth.getCurrentUser)
-      ? Auth.getCurrentUser()
-      : (sessionStorage.getItem("ATM_SESSION_TOKEN") ? { token: sessionStorage.getItem("ATM_SESSION_TOKEN") } : null);
-    if (!user) {
-      window.location.href = `login.html?redirect=receipt.html?reference=${encodeURIComponent(cleanRef)}`;
-      return;
-    }
-
-    // Call secure REST endpoint: GET /api/receipts/{referenceNumber}
+    // Call secure REST endpoint: GET /api/receipts/{referenceNumberOrId}
+    // Supports either HttpOnly session cookie or Bearer sessionStorage token cleanly.
     const response = await API.receipts.getByReference(cleanRef);
 
     if (response && response.success && response.receipt) {
@@ -46,14 +42,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else {
       showError(
         "Receipt Not Found",
-        response.message || `No committed transaction was found matching reference number: ${cleanRef}`
+        (response && (response.error || response.message)) ||
+          `No committed transaction was found matching reference number: ${cleanRef}`
       );
     }
 
   } catch (err) {
     console.error("Failed to load receipt:", err);
     if (err.status === 401) {
-      window.location.href = `login.html?redirect=receipt.html?reference=${encodeURIComponent(cleanRef)}`;
+      window.location.href = `login.html?redirect=${encodeURIComponent(`receipt.html?reference=${cleanRef}`)}`;
     } else if (err.status === 403) {
       showError(
         "Access Denied (403)",

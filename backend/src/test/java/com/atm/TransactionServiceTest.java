@@ -97,13 +97,22 @@ public class TransactionServiceTest {
     }
 
     @Test
-    @DisplayName("4. CSV Export produces properly structured header and records")
+    @DisplayName("4. CSV Export produces properly structured header, reference, description, and filtered records")
     public void testCsvExport() throws Exception {
         String csv = transactionService.exportToCsv(accountId);
         assertNotNull(csv);
-        assertTrue(csv.contains("Transaction ID,Date & Time,Type,Amount (INR),Balance After (INR),Status"));
+        assertTrue(csv.contains("Transaction ID,Date & Time,Type,Amount (INR),Balance After (INR),Status,Currency,Reference Number,Description"));
         assertTrue(csv.contains("DEPOSIT,500.00"));
         assertTrue(csv.contains("WITHDRAWAL,150.00"));
+        assertTrue(csv.contains("ATM Cash Deposit"));
+        assertTrue(csv.contains("ATM Cash Withdrawal"));
+
+        String depositOnly = transactionService.exportToCsv(accountId, TransactionType.DEPOSIT);
+        assertTrue(depositOnly.contains("DEPOSIT,500.00"));
+        assertFalse(depositOnly.contains("WITHDRAWAL,150.00"));
+
+        String emptyCsv = transactionService.exportToCsv(99999999L);
+        assertTrue(emptyCsv.contains("Transaction ID,Date & Time,Type,Amount (INR),Balance After (INR),Status"));
     }
 }
 
